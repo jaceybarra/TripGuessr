@@ -521,6 +521,9 @@
   </div>
 
   <script>
+  // ═══════════════════════════════════════════════════════
+  //  CONFIG
+  // ═══════════════════════════════════════════════════════
   const CFG = {
     WIN: 0.10, CLOSE: 0.20, MAX_TRIES: 5, MAX_HIST: 60,
     URL: "https://jaceybarra.github.io/TripGuessr/",
@@ -530,6 +533,9 @@
     streak:'tg_streak_v4', seen:'tg_seen_v3', actual:'tg_actual_',
   };
 
+  // ═══════════════════════════════════════════════════════
+  //  UTILS
+  // ═══════════════════════════════════════════════════════
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -550,6 +556,7 @@
     return p<=CFG.WIN?'win':p<=CFG.CLOSE?'near':'lose';
   }
 
+  // Seeded RNG (deterministic by date)
   function xmur3(s){
     let h=1779033703^s.length;
     for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
@@ -560,6 +567,7 @@
   }
   function seededRng(seed){const s=xmur3(seed);return sfc32(s(),s(),s(),s())}
 
+  // Haversine distance
   function kmBetween(a,b){
     const R=6371,r=d=>d*Math.PI/180;
     const dLat=r(b.lat-a.lat),dLng=r(b.lng-a.lng);
@@ -568,6 +576,9 @@
   }
   function airEstimate(a,b){return Math.max(5,Math.round((kmBetween(a,b)*.621371/35)*60))}
 
+  // ═══════════════════════════════════════════════════════
+  //  LANDMARKS — 15 metros
+  // ═══════════════════════════════════════════════════════
   const METROS=[
     {name:"Boston, MA",emoji:"🏛️",lm:[
       {n:"Fenway Park",lat:42.3467,lng:-71.0972},
@@ -716,6 +727,9 @@
 
   const {metro:TODAY_METRO,a:TODAY_A,b:TODAY_B}=pickDaily();
 
+  // ═══════════════════════════════════════════════════════
+  //  ACTUAL MINUTES CACHE (persists across page reloads)
+  // ═══════════════════════════════════════════════════════
   let actualMinutes=null;
   function getCachedActual(){
     const v=localStorage.getItem(K.actual+todayKey());
@@ -726,6 +740,9 @@
     actualMinutes=m;
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  MAP
+  // ═══════════════════════════════════════════════════════
   let mapObj,dirSvc,dirRend;
 
   const MAP_DARK=[
@@ -816,6 +833,9 @@
     }
   };
 
+  // ═══════════════════════════════════════════════════════
+  //  PLAY STATE
+  // ═══════════════════════════════════════════════════════
   function getPlay(){
     const today=todayKey();
     let st=load(K.play,null);
@@ -828,6 +848,9 @@
   function savePlay(st){save(K.play,st)}
   function gameOver(){const st=getPlay();return st.won||st.lost}
 
+  // ═══════════════════════════════════════════════════════
+  //  STREAK
+  // ═══════════════════════════════════════════════════════
   function getStreak(){return load(K.streak,{current:0,best:0,last:''})}
   function updateStreak(won){
     const s=getStreak();
@@ -844,6 +867,9 @@
     return s;
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  RESULTS STORAGE
+  // ═══════════════════════════════════════════════════════
   function getResults(){return load(K.results,[])}
   function addResult(r){
     const arr=getResults();
@@ -852,6 +878,9 @@
     save(K.results,arr);
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  RENDER FUNCTIONS
+  // ═══════════════════════════════════════════════════════
   function renderDots(){
     const st=getPlay();
     $$('#triesDots .try-dot').forEach((d,i)=>{
@@ -869,7 +898,7 @@
     const am=actualMinutes??getCachedActual();
     const list=$('#guessList');
     if(st.guesses.length===0){
-      list.innerHTML='<div class="guess-empty">Make your first guess below ↓</div>';
+      list.innerHTML='<div class="guess-empty" id="guessEmpty">Make your first guess below ↓</div>';
       return;
     }
     list.innerHTML='';
@@ -904,6 +933,7 @@
       hb.textContent='';hb.className='hint-box';return;
     }
     const last=st.guesses[st.guesses.length-1];
+    hb.classList.add('show');
     if(last.outcome==='near'){
       hb.textContent=`↔️ You're within 20% — just ${Math.round(last.pctErr*100)}% off. Keep narrowing it down!`;
       hb.className='hint-box show close';
@@ -925,20 +955,29 @@
     const reveal=$('#resultReveal');
     reveal.className=`result-reveal show ${st.won?'win':'lose'}`;
     const am=actualMinutes??getCachedActual();
+
     if(st.won){
       const emojis=['🤯','🏆','🎉','✅','👍'];
       $('#resultEmoji').textContent=emojis[Math.min(st.tries-1,emojis.length-1)];
       $('#resultHl').className='result-hl win';
-      $('#resultHl').textContent=st.tries===1?'Perfect! First try! 🌟':st.tries===2?'Excellent! Second try!':`You nailed it in ${st.tries} tries!`;
+      $('#resultHl').textContent=
+        st.tries===1?'Perfect! First try! 🌟':
+        st.tries===2?'Excellent! Second try!':
+        `You nailed it in ${st.tries} tries!`;
     }else{
       $('#resultEmoji').textContent='😔';
       $('#resultHl').className='result-hl lose';
       $('#resultHl').textContent='Out of tries — better luck tomorrow!';
     }
+
     if(am!=null){
       $('#resultActual').textContent=`Actual: ${am} minutes`;
       $('#resultSub').textContent=`${TODAY_A.n} → ${TODAY_B.n}`;
+    }else{
+      $('#resultActual').textContent='';
+      $('#resultSub').textContent='';
     }
+
     $('#shareSec').classList.add('show');
     renderShareGrid();
   }
@@ -955,21 +994,33 @@
     const grid=st.guesses.map(g=>em[g.outcome]).join(' ');
     const result=st.won?`Won ${st.tries}/${CFG.MAX_TRIES}`:`X/${CFG.MAX_TRIES}`;
     const s=getStreak();
-    return[`TripGuessr ${todayKey()}`,`📍 ${TODAY_METRO.name}: ${TODAY_A.n} → ${TODAY_B.n}`,`${result}  ${grid}`,s.current>1?`🔥 ${s.current}-day streak`:'',CFG.URL].filter(Boolean).join('\n');
+    return[
+      `TripGuessr ${todayKey()}`,
+      `📍 ${TODAY_METRO.name}: ${TODAY_A.n} → ${TODAY_B.n}`,
+      `${result}  ${grid}`,
+      s.current>1?`🔥 ${s.current}-day streak`:'',
+      CFG.URL,
+    ].filter(Boolean).join('\n');
   }
 
   function renderStreakBadge(){
     const s=getStreak();
     const badge=$('#streakBadge');
-    if(s.current>0){badge.style.display='inline-flex';$('#streakNum').textContent=s.current;}
-    else badge.style.display='none';
+    if(s.current>0){
+      badge.style.display='inline-flex';
+      $('#streakNum').textContent=s.current;
+    }else{
+      badge.style.display='none';
+    }
   }
 
   function renderStats(){
     const results=getResults();
     const s=getStreak();
     const wins=results.filter(r=>r.outcome==='win');
-    const avgErr=results.length?Math.round(results.reduce((a,r)=>a+r.pctErr,0)/results.length*100):null;
+    const avgErr=results.length
+      ?Math.round(results.reduce((a,r)=>a+r.pctErr,0)/results.length*100)
+      :null;
     $('#statStreak').textContent=s.current;
     $('#statGames').textContent=results.length;
     $('#statWins').textContent=wins.length;
@@ -985,22 +1036,39 @@
       return;
     }
     const lbls={win:'WIN',near:'CLOSE',lose:'MISS'};
-    tbody.innerHTML=results.map(r=>`<tr><td>${r.date}</td><td>${r.city||'—'}</td><td style="font-size:.78rem;color:var(--muted);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.routeA||'—'} → ${r.routeB||'—'}</td><td>${r.numGuesses||'—'}</td><td><span class="obadge ${r.outcome}">${lbls[r.outcome]||r.outcome}</span></td><td>${r.bestGuess!=null?r.bestGuess+'m':'—'}</td></tr>`).join('');
+    tbody.innerHTML=results.map(r=>`
+      <tr>
+        <td>${r.date}</td>
+        <td>${r.city||'—'}</td>
+        <td style="font-size:.78rem;color:var(--muted);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.routeA||'—'} → ${r.routeB||'—'}</td>
+        <td>${r.numGuesses||'—'}</td>
+        <td><span class="obadge ${r.outcome}">${lbls[r.outcome]||r.outcome}</span></td>
+        <td>${r.bestGuess!=null?r.bestGuess+'m':'—'}</td>
+      </tr>`).join('');
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  GAME LOGIC
+  // ═══════════════════════════════════════════════════════
   function enableGameUI(){
     const st=getPlay();
     const locked=st.won||st.lost;
     $('#submitBtn').disabled=locked;
     $('#guessInput').disabled=locked;
     if(!locked) $('#guessInput').focus();
-    renderDots();renderGuesses();renderHint();renderStats();renderHistory();renderStreakBadge();
+    renderDots();
+    renderGuesses();
+    renderHint();
+    renderStats();
+    renderHistory();
+    renderStreakBadge();
     if(gameOver()) renderResultReveal();
   }
 
   function handleSubmit(){
     const st=getPlay();
     if(st.won||st.lost) return;
+
     const raw=parseInt(($('#guessInput').value||'').trim(),10);
     if(!raw||raw<1||raw>300){
       const hb=$('#hintBox');
@@ -1008,25 +1076,44 @@
       hb.className='hint-box show close';
       return;
     }
+
     const actual=actualMinutes??getCachedActual()??42;
     const pct=pctErr(raw,actual);
     const oc=outcome(raw,actual);
+
     st.guesses.push({guess:raw,pctErr:pct,outcome:oc});
     st.tries=st.guesses.length;
+
     if(oc==='win'){
       st.won=true;
       const s=updateStreak(true);
-      addResult({date:todayKey(),city:TODAY_METRO.name,routeA:TODAY_A.n,routeB:TODAY_B.n,numGuesses:st.tries,outcome:'win',bestGuess:raw,pctErr:pct,streak:s.current});
+      addResult({
+        date:todayKey(),city:TODAY_METRO.name,
+        routeA:TODAY_A.n,routeB:TODAY_B.n,
+        numGuesses:st.tries,outcome:'win',
+        bestGuess:raw,pctErr:pct,streak:s.current,
+      });
       burstConfetti();
     }else if(st.tries>=CFG.MAX_TRIES){
       st.lost=true;
       updateStreak(false);
       const best=[...st.guesses].sort((a,b)=>a.pctErr-b.pctErr)[0];
-      addResult({date:todayKey(),city:TODAY_METRO.name,routeA:TODAY_A.n,routeB:TODAY_B.n,numGuesses:st.tries,outcome:oc,bestGuess:best?.guess,pctErr:best?.pctErr});
+      addResult({
+        date:todayKey(),city:TODAY_METRO.name,
+        routeA:TODAY_A.n,routeB:TODAY_B.n,
+        numGuesses:st.tries,outcome:oc,
+        bestGuess:best?.guess,pctErr:best?.pctErr,
+      });
     }
+
     savePlay(st);
     $('#guessInput').value='';
-    renderDots();renderGuesses();renderHint();renderStats();renderHistory();renderStreakBadge();
+    renderDots();
+    renderGuesses();
+    renderHint();
+    renderStats();
+    renderHistory();
+    renderStreakBadge();
     if(st.won||st.lost){
       renderResultReveal();
       $('#submitBtn').disabled=true;
@@ -1034,6 +1121,9 @@
     }
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  CONFETTI (canvas-based)
+  // ═══════════════════════════════════════════════════════
   function burstConfetti(){
     const canvas=$('#confettiCanvas');
     const ctx=canvas.getContext('2d');
@@ -1044,39 +1134,58 @@
       x:Math.random()*canvas.width,y:-20-Math.random()*80,
       size:4+Math.random()*7,speed:1.8+Math.random()*3,
       color:colors[Math.floor(Math.random()*colors.length)],
-      tiltAngle:Math.random()*Math.PI*2,tiltSpeed:(Math.random()*.07)+.04,
-      swing:Math.random()*80,shape:Math.random()>.5?'rect':'circle',
+      tiltAngle:Math.random()*Math.PI*2,
+      tiltSpeed:(Math.random()*.07)+.04,
+      swing:Math.random()*80,
+      shape:Math.random()>.5?'rect':'circle',
     }));
     let frame,angle=0,count=0;
     function draw(){
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      angle+=.012;count++;
+      angle+=.012; count++;
       ps.forEach(p=>{
-        p.tiltAngle+=p.tiltSpeed;p.y+=p.speed;p.x+=Math.sin(angle+p.swing)*.9;
-        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.tiltAngle);
+        p.tiltAngle+=p.tiltSpeed;
+        p.y+=p.speed;
+        p.x+=Math.sin(angle+p.swing)*.9;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.tiltAngle);
         ctx.fillStyle=p.color;
         ctx.globalAlpha=Math.min(1,1-(p.y-canvas.height*.7)/(canvas.height*.3));
-        if(p.shape==='rect'){ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);}
-        else{ctx.beginPath();ctx.arc(0,0,p.size*.5,0,Math.PI*2);ctx.fill();}
+        if(p.shape==='rect'){
+          ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);
+        }else{
+          ctx.beginPath();ctx.arc(0,0,p.size*.5,0,Math.PI*2);ctx.fill();
+        }
         ctx.restore();
       });
       if(count<160) frame=requestAnimationFrame(draw);
       else ctx.clearRect(0,0,canvas.width,canvas.height);
     }
-    cancelAnimationFrame(frame);draw();
+    cancelAnimationFrame(frame);
+    draw();
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  CSV EXPORT
+  // ═══════════════════════════════════════════════════════
   function exportCSV(){
     const arr=getResults();
     const hdr='date,city,from,to,num_guesses,outcome,best_guess_min,pct_error\n';
-    const rows=arr.map(r=>`${r.date},"${r.city||''}","${r.routeA||''}","${r.routeB||''}",${r.numGuesses||''},${r.outcome},${r.bestGuess||''},${r.pctErr!=null?Math.round(r.pctErr*100)+'%':''}`).join('\n');
+    const rows=arr.map(r=>
+      `${r.date},"${r.city||''}","${r.routeA||''}","${r.routeB||''}",${r.numGuesses||''},${r.outcome},${r.bestGuess||''},${r.pctErr!=null?Math.round(r.pctErr*100)+'%':''}`
+    ).join('\n');
     const blob=new Blob([hdr+rows],{type:'text/csv;charset=utf-8;'});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=url;a.download=`tripguessr_${todayKey()}.csv`;
-    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    document.body.appendChild(a);a.click();a.remove();
+    URL.revokeObjectURL(url);
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  THEME
+  // ═══════════════════════════════════════════════════════
   function applyTheme(dark){
     document.documentElement.classList.toggle('dark',dark);
     localStorage.setItem(K.theme,dark?'dark':'light');
@@ -1085,22 +1194,45 @@
     if(dirRend) dirRend.setOptions({polylineOptions:{strokeColor:routeColor(),strokeWeight:5,strokeOpacity:.9}});
   }
 
-  (function(){const pref=localStorage.getItem(K.theme);document.documentElement.classList.toggle('dark',pref!=='light');})();
+  (function(){
+    const pref=localStorage.getItem(K.theme);
+    document.documentElement.classList.toggle('dark',pref!=='light');
+  })();
 
+  // ═══════════════════════════════════════════════════════
+  //  COPY HELPER
+  // ═══════════════════════════════════════════════════════
   function copyText(text,btn){
     navigator.clipboard?.writeText(text).then(()=>{
-      const orig=btn.textContent;btn.textContent='✅ Copied!';
+      const orig=btn.textContent;
+      btn.textContent='✅ Copied!';
       setTimeout(()=>{btn.textContent=orig},2000);
     }).catch(()=>alert('Copy failed — please copy manually.'));
   }
 
+  // ═══════════════════════════════════════════════════════
+  //  EVENTS
+  // ═══════════════════════════════════════════════════════
   document.addEventListener('DOMContentLoaded',()=>{
     $('#themeBtn').textContent=isDark()?'☀️ Light':'🌙 Dark';
-    renderDots();renderGuesses();renderHint();renderStats();renderHistory();renderStreakBadge();
-    if(gameOver()){renderResultReveal();$('#submitBtn').disabled=true;$('#guessInput').disabled=true;}
+
+    renderDots();
+    renderGuesses();
+    renderHint();
+    renderStats();
+    renderHistory();
+    renderStreakBadge();
+    if(gameOver()){
+      renderResultReveal();
+      $('#submitBtn').disabled=true;
+      $('#guessInput').disabled=true;
+    }
+
     $('#submitBtn').addEventListener('click',handleSubmit);
     $('#guessInput').addEventListener('keydown',e=>{if(e.key==='Enter')handleSubmit()});
+
     $('#themeBtn').addEventListener('click',()=>applyTheme(!isDark()));
+
     const modal=$('#helpModal');
     $('#helpBtn').addEventListener('click',()=>modal.classList.add('open'));
     $('#closeHelp').addEventListener('click',()=>{
@@ -1109,8 +1241,11 @@
     });
     modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
     if(!localStorage.getItem(K.seen)) modal.classList.add('open');
-    $('#csvBtn').addEventListener('click',exportCSV);
-    $('#csvBtn2').addEventListener('click',exportCSV);
+
+    const csvExport=()=>exportCSV();
+    $('#csvBtn').addEventListener('click',csvExport);
+    $('#csvBtn2').addEventListener('click',csvExport);
+
     $('#copyFullBtn').addEventListener('click',e=>copyText(buildShareText(),e.currentTarget));
     $('#copyEmojiBtn').addEventListener('click',e=>{
       const st=getPlay();
