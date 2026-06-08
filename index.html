@@ -1,685 +1,1125 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
-  />
-  <title>TripGuessr — Daily Driving Challenge</title>
-  <meta name="theme-color" content="#0d0f13" />
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TripGuessr — Daily Drive Time Challenge</title>
+  <meta name="description" content="Guess the driving time between two landmarks. A new challenge every day." />
+  <meta name="theme-color" content="#0d0f17" />
   <style>
-    :root{
-      --bg:#f9fafb; --text:#0b1220; --muted:#6b7280; --card:#ffffff;
-      --primary:#2563eb; --primary-contrast:#ffffff;
-      --accent:#16a34a; --danger:#ef4444; --warn:#f59e0b;
-      --ring:0 0 0 3px rgba(37,99,235,.25);
-      --shadow:0 8px 28px rgba(0,0,0,.08);
-      --border:1px solid rgba(2,6,23,.08);
-      --input-bg:#ffffff; --input-border:1px solid rgba(2,6,23,.12);
-      --kbd:#0b1220; --kbd-bg:#e5e7eb;
+    /* ===== TOKENS ===== */
+    :root {
+      --bg:#f0f4f8; --bg2:#e2e8f0; --card:#ffffff; --card2:#f8fafc;
+      --text:#0f172a; --text2:#334155; --muted:#64748b;
+      --border:rgba(0,0,0,.08);
+      --primary:#4f46e5; --primary-l:rgba(79,70,229,.12);
+      --accent:#10b981; --accent-l:rgba(16,185,129,.12);
+      --danger:#ef4444; --danger-l:rgba(239,68,68,.1);
+      --warn:#f59e0b; --warn-l:rgba(245,158,11,.12);
+      --sh-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+      --sh:0 4px 24px rgba(0,0,0,.09);
+      --sh-lg:0 10px 40px rgba(0,0,0,.13);
+      --r:16px; --r-sm:10px;
     }
-    .dark{
-      --bg:#0b1220; --text:#e5e7eb; --muted:#9aa4b2; --card:#121826;
-      --primary:#60a5fa; --primary-contrast:#0b1220;
-      --accent:#34d399; --danger:#f87171; --warn:#fbbf24;
-      --ring:0 0 0 3px rgba(96,165,250,.35);
-      --shadow:0 10px 30px rgba(0,0,0,.35);
-      --border:1px solid rgba(148,163,184,.14);
-      --input-bg:#0d1322; --input-border:1px solid rgba(148,163,184,.22);
-      --kbd:#0b1220; --kbd-bg:#cbd5e1;
+    .dark {
+      --bg:#0d0f17; --bg2:#111420; --card:#161b2e; --card2:#1a2035;
+      --text:#f1f5f9; --text2:#cbd5e1; --muted:#64748b;
+      --border:rgba(255,255,255,.07);
+      --primary:#818cf8; --primary-l:rgba(129,140,248,.13);
+      --accent:#34d399; --accent-l:rgba(52,211,153,.12);
+      --danger:#f87171; --danger-l:rgba(248,113,113,.1);
+      --warn:#fbbf24; --warn-l:rgba(251,191,36,.12);
+      --sh-sm:0 1px 3px rgba(0,0,0,.3);
+      --sh:0 4px 24px rgba(0,0,0,.42);
+      --sh-lg:0 10px 40px rgba(0,0,0,.55);
     }
 
-    *{box-sizing:border-box}
+    /* ===== RESET ===== */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%}
     body{
-      margin:0; background:var(--bg); color:var(--text);
-      font: 16px/1.4 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
-      transition:background .25s, color .25s;
+      background:var(--bg);color:var(--text);
+      font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+      transition:background .3s,color .3s;
     }
-    a{color:inherit}
-    .container{max-width:1120px; margin:0 auto; padding:16px 20px}
+    button{cursor:pointer;font:inherit}
+    input{font:inherit}
+    a{color:inherit;text-decoration:none}
+    :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
 
-    header{
-      position:sticky; top:0; z-index:40;
-      background:var(--card); box-shadow:var(--shadow); border-bottom:var(--border);
+    /* ===== LAYOUT ===== */
+    .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+
+    /* ===== HEADER ===== */
+    .site-header{
+      position:sticky;top:0;z-index:50;
+      background:var(--card);border-bottom:1px solid var(--border);
+      box-shadow:var(--sh-sm);
     }
-    .row{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
-    .brand{display:flex; gap:12px; align-items:center; text-decoration:none}
-    .logo{width:40px; height:40px; border-radius:12px; display:grid; place-content:center; font-weight:800; background:var(--primary); color:var(--primary-contrast)}
-    .title h1{font-size:1.15rem; margin:0}
-    .title p{margin:2px 0 0 0; color:var(--muted); font-size:.9rem}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-icon{
+      width:38px;height:38px;border-radius:10px;flex-shrink:0;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      display:grid;place-content:center;font-size:17px;
+    }
+    .brand-text h1{font-size:1.05rem;font-weight:800;letter-spacing:-.3px}
+    .brand-text p{font-size:.73rem;color:var(--muted)}
+    .header-acts{display:flex;gap:6px;flex-wrap:wrap}
 
-    .controls{display:flex; gap:8px; flex-wrap:wrap}
+    /* ===== BUTTONS ===== */
     .btn{
-      appearance:none; border:var(--border); background:var(--card); color:var(--text);
-      padding:10px 12px; border-radius:12px; font-weight:700; cursor:pointer;
+      display:inline-flex;align-items:center;gap:5px;
+      padding:7px 13px;border-radius:var(--r-sm);
+      border:1px solid var(--border);background:var(--card2);color:var(--text2);
+      font-size:.8rem;font-weight:600;transition:all .15s;white-space:nowrap;
     }
-    .btn.primary{background:var(--primary); color:var(--primary-contrast); border:none}
-    .btn.small{padding:8px 10px; font-weight:600}
-    .btn[aria-pressed="true"]{outline:var(--ring)}
+    .btn:hover{background:var(--primary-l);color:var(--primary);border-color:var(--primary)}
+    .btn-primary{
+      background:var(--primary);color:#fff;border-color:transparent;
+      font-size:.95rem;font-weight:700;padding:12px 20px;
+      border-radius:12px;width:100%;justify-content:center;
+      box-shadow:0 4px 14px rgba(99,102,241,.35);
+      transition:all .15s;
+    }
+    .btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.45)}
+    .btn-primary:active{transform:translateY(0)}
+    .btn-primary:disabled{opacity:.45;pointer-events:none;box-shadow:none;transform:none}
+    .btn-share{
+      background:linear-gradient(135deg,#10b981,#059669);
+      color:#fff;border-color:transparent;
+      box-shadow:0 3px 10px rgba(16,185,129,.3);
+    }
+    .btn-share:hover{opacity:.9;transform:translateY(-1px);color:#fff;border-color:transparent}
 
-    main .grid{display:grid; grid-template-columns:1.45fr 1fr; gap:18px}
-    @media (max-width:980px){ main .grid{grid-template-columns:1fr} }
+    /* ===== GAME GRID ===== */
+    .game-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;padding:16px 0}
+    @media(max-width:900px){.game-grid{grid-template-columns:1fr}}
 
-    .card{
-      background:var(--card); border:var(--border); border-radius:16px; padding:16px; box-shadow:var(--shadow)
+    /* ===== CARD ===== */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh)}
+
+    /* ===== MAP ===== */
+    .map-card{overflow:hidden}
+    .map-top{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .map-label{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+    #mapStatus{font-size:.85rem;font-weight:600;color:var(--text2)}
+    #map{width:100%;height:450px;background:var(--bg2);display:block}
+    .map-bottom{padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .lm-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .lm-badge{
+      display:flex;align-items:center;gap:5px;
+      font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:20px;
+    }
+    .lm-badge.a{background:var(--accent-l);color:var(--accent)}
+    .lm-badge.b{background:var(--primary-l);color:var(--primary)}
+    .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+    .dot.a{background:var(--accent)}.dot.b{background:var(--primary)}
+    .streak-badge{
+      display:inline-flex;align-items:center;gap:5px;
+      background:var(--warn-l);border:1px solid rgba(251,191,36,.25);
+      color:var(--warn);padding:4px 10px;border-radius:20px;
+      font-size:.78rem;font-weight:700;
+    }
+    .error-banner{
+      background:var(--warn-l);border:1px solid rgba(251,191,36,.2);
+      border-radius:0 0 var(--r) var(--r);
+      padding:8px 14px;font-size:.8rem;color:var(--warn);display:none;
+    }
+    .error-banner.show{display:block}
+
+    /* ===== GAME PANEL ===== */
+    .game-panel{display:flex;flex-direction:column}
+    .ps{padding:14px 16px;border-bottom:1px solid var(--border)}
+    .ps:last-child{border-bottom:none}
+    .ps-label{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:9px}
+
+    /* Route info */
+    .city-name{font-size:1.1rem;font-weight:800;display:flex;align-items:center;gap:7px;margin-bottom:9px}
+    .route-pts{display:flex;flex-direction:column;gap:3px}
+    .route-pt{display:flex;align-items:center;gap:8px;font-size:.875rem}
+    .pt-marker{
+      width:22px;height:22px;border-radius:50%;display:grid;place-content:center;
+      font-size:.68rem;font-weight:800;flex-shrink:0;
+    }
+    .pt-marker.a{background:var(--accent-l);color:var(--accent);border:1.5px solid var(--accent)}
+    .pt-marker.b{background:var(--primary-l);color:var(--primary);border:1.5px solid var(--primary)}
+    .pt-name{font-weight:600}
+    .route-arrow-sep{color:var(--muted);font-size:.75rem;padding-left:30px}
+
+    /* Tries */
+    .tries-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .tries-dots{display:flex;gap:5px}
+    .try-dot{
+      width:10px;height:10px;border-radius:50%;
+      background:var(--bg2);border:1.5px solid var(--border);
+      transition:all .3s;
+    }
+    .try-dot.win{background:var(--accent);border-color:var(--accent)}
+    .try-dot.near{background:var(--warn);border-color:var(--warn)}
+    .try-dot.lose{background:var(--danger);border-color:var(--danger)}
+    .tries-txt{font-size:.78rem;font-weight:700;color:var(--muted)}
+
+    /* Guess history */
+    .guess-list{display:flex;flex-direction:column;gap:6px;min-height:16px}
+    .guess-empty{font-size:.83rem;color:var(--muted);padding:4px 0}
+    .guess-row{
+      display:grid;grid-template-columns:16px 54px 24px 1fr 48px;
+      gap:7px;align-items:center;
+      padding:7px 10px;border-radius:10px;border:1px solid var(--border);
+      animation:slideIn .3s ease;
+    }
+    @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    .guess-row.win{border-color:var(--accent);background:rgba(16,185,129,.05)}
+    .guess-row.near{border-color:var(--warn);background:rgba(245,158,11,.05)}
+    .guess-row.lose{border-color:var(--danger);background:rgba(239,68,68,.04)}
+    .g-num{font-size:.68rem;font-weight:700;color:var(--muted)}
+    .g-val{font-size:.88rem;font-weight:700;color:var(--text)}
+    .g-arr{font-size:.95rem;text-align:center}
+    .g-bar-wrap{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden}
+    .g-bar{height:100%;border-radius:3px;transition:width .7s ease}
+    .g-bar.win{background:var(--accent)}
+    .g-bar.near{background:var(--warn)}
+    .g-bar.lose{background:var(--danger)}
+    .g-tag{
+      font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;
+      text-align:right;padding:2px 5px;border-radius:5px;
+    }
+    .g-tag.win{color:var(--accent);background:var(--accent-l)}
+    .g-tag.near{color:var(--warn);background:var(--warn-l)}
+    .g-tag.lose{color:var(--danger);background:var(--danger-l)}
+
+    /* Input */
+    .guess-wrap{
+      display:flex;align-items:stretch;border:2px solid var(--border);
+      border-radius:12px;overflow:hidden;background:var(--card2);
+      margin-bottom:11px;transition:border-color .2s;
+    }
+    .guess-wrap:focus-within{border-color:var(--primary)}
+    .guess-wrap input{
+      flex:1;border:none;outline:none;background:transparent;
+      color:var(--text);padding:11px 13px;font-size:1.15rem;font-weight:700;min-width:0;
+    }
+    .guess-wrap input::placeholder{color:var(--muted);font-weight:400;font-size:.95rem}
+    .guess-suffix{
+      display:flex;align-items:center;padding:0 13px;
+      color:var(--muted);font-weight:700;font-size:.8rem;
+      border-left:1px solid var(--border);background:var(--bg2);flex-shrink:0;
     }
 
-    #map{width:100%; height:520px; border-radius:14px; overflow:hidden; background:#dbe7ff}
-    .tries-banner{
-      font-weight:700; font-size:.95rem; margin:0 0 8px 0; color:var(--muted);
+    /* Hint */
+    .hint-box{
+      margin-top:9px;padding:9px 12px;border-radius:10px;
+      font-size:.83rem;font-weight:600;display:none;
     }
+    .hint-box.show{display:block;animation:fadeIn .25s ease}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .hint-box.high{background:var(--danger-l);color:var(--danger);border:1px solid rgba(239,68,68,.2)}
+    .hint-box.low{background:var(--primary-l);color:var(--primary);border:1px solid rgba(129,140,248,.2)}
+    .hint-box.close{background:var(--warn-l);color:var(--warn);border:1px solid rgba(251,191,36,.2)}
 
-    .challenge{margin-top:12px; font-size:.95rem; color:var(--muted)}
-    .challenge strong{color:var(--text)}
-
-    .label{display:inline-flex; gap:8px; color:var(--muted); font-size:.75rem; text-transform:uppercase; font-weight:800; letter-spacing:.4px}
-    .guess-panel{position:relative; border-radius:14px; border:2px dashed rgba(37,99,235,.28); padding:16px}
-    .input{
-      display:flex; align-items:center; gap:8px; border:var(--input-border); background:var(--input-bg);
-      padding:12px 14px; border-radius:12px; min-width:220px
+    /* Result reveal */
+    .result-reveal{
+      margin-top:11px;padding:14px;border-radius:12px;
+      text-align:center;display:none;
     }
-    .input input{
-      border:none; outline:none; background:transparent; color:var(--text); font-size:1.05rem; width:120px;
+    .result-reveal.show{display:block;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes popIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+    .result-reveal.win{background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(52,211,153,.05));border:1px solid rgba(16,185,129,.25)}
+    .result-reveal.lose{background:var(--danger-l);border:1px solid rgba(239,68,68,.2)}
+    .result-emoji{font-size:2rem;display:block;margin-bottom:3px}
+    .result-hl{font-size:.95rem;font-weight:800}
+    .result-hl.win{color:var(--accent)}
+    .result-hl.lose{color:var(--danger)}
+    .result-actual{font-size:1.5rem;font-weight:900;color:var(--text);margin:5px 0 2px}
+    .result-sub{font-size:.78rem;color:var(--muted)}
+
+    /* Share */
+    .share-sec{display:none}
+    .share-sec.show{display:block}
+    .share-grid{
+      font-size:1.3rem;letter-spacing:3px;margin:6px 0 12px;
+      line-height:1.8;background:var(--bg2);
+      border-radius:8px;padding:8px 12px;display:inline-block;
     }
-    .suffix{color:var(--muted); font-weight:700}
-    .hint{color:var(--muted); font-size:.9rem; margin-top:6px}
-    .result{margin-top:12px; font-weight:800}
-    .ok{color:var(--accent)} .no{color:var(--danger)} .near{color:var(--warn)}
+    .share-acts{display:flex;gap:8px;flex-wrap:wrap}
 
-    .email-row{display:grid; grid-template-columns:1fr auto; gap:8px}
-    .email-row input{border:var(--input-border); background:var(--input-bg); color:var(--text); padding:10px 12px; border-radius:12px}
-
-    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
-    .stat{background:var(--input-bg); border:var(--input-border); border-radius:12px; padding:10px 12px}
-    .stat .t{color:var(--muted); font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.35px}
-    .stat .v{font-weight:900; font-size:1.15rem}
-
-    table{width:100%; border-collapse:collapse; font-size:.95rem}
-    th,td{padding:8px 10px; border-bottom:var(--border); text-align:left}
-    th{color:var(--muted); font-size:.8rem; font-weight:800}
-    .tag{display:inline-block; padding:2px 8px; border-radius:999px; font-size:.75rem; font-weight:800; letter-spacing:.25px; background:rgba(16,185,129,.12); color:#059669}
-    .tag.lose{background:rgba(239,68,68,.12); color:#b91c1c}
-    .tag.near{background:rgba(245,158,11,.14); color:#9a640a}
-
-    /* Onboarding Modal */
-    .modal{
-      position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.45);
+    /* ===== STATS BAR ===== */
+    .stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 16px}
+    @media(max-width:700px){.stats-bar{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:420px){.stats-bar{grid-template-columns:repeat(2,1fr)}}
+    .stat-card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:var(--r-sm);padding:12px 14px;
+      box-shadow:var(--sh-sm);text-align:center;
     }
-    .modal[open]{display:grid}
-    .sheet{
-      width:min(720px, calc(100% - 32px)); background:var(--card); color:var(--text);
-      border:var(--border); border-radius:16px; box-shadow:var(--shadow); padding:18px;
-    }
-    .sheet header{position:relative; box-shadow:none; border:none; background:transparent; padding:0; margin-bottom:6px}
-    .sheet h2{margin:0 0 4px 0}
-    .sheet .steps{margin:6px 0 0 0; color:var(--muted)}
-    .sheet .actions{display:flex; gap:8px; justify-content:flex-end; margin-top:12px}
+    .stat-v{font-size:1.35rem;font-weight:900;color:var(--text)}
+    .stat-v.accent{color:var(--accent)}
+    .stat-v.primary{color:var(--primary)}
+    .stat-v.warn{color:var(--warn)}
+    .stat-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-top:1px}
 
-    /* Confetti (lightweight) */
-    .confetti{pointer-events:none; position:fixed; inset:0; overflow:hidden; z-index:60}
-    .confetti span{
-      position:absolute; width:10px; height:10px; border-radius:2px; opacity:0; transform:translateY(-20px);
-      animation:fall 1400ms ease forwards;
-    }
-    @keyframes fall{
-      0%{opacity:0; transform:translateY(-20px) rotate(0deg)}
-      12%{opacity:1}
-      100%{opacity:1; transform:translateY(110vh) rotate(540deg)}
-    }
+    /* ===== HISTORY TABLE ===== */
+    .hist-card{margin-bottom:28px}
+    .hist-top{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .hist-top h3{font-size:.93rem;font-weight:700}
+    table{width:100%;border-collapse:collapse}
+    th{padding:8px 14px;text-align:left;font-size:.69rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--border)}
+    td{padding:9px 14px;border-bottom:1px solid var(--border);font-size:.85rem}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--card2)}
+    .obadge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:800}
+    .obadge.win{background:var(--accent-l);color:var(--accent)}
+    .obadge.near{background:var(--warn-l);color:var(--warn)}
+    .obadge.lose{background:var(--danger-l);color:var(--danger)}
 
-    :focus-visible{outline:var(--ring)}
-    kbd{background:var(--kbd-bg); color:var(--kbd); padding:2px 6px; border-radius:6px; font-weight:700}
+    /* ===== MODAL ===== */
+    .modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:100;backdrop-filter:blur(4px)}
+    .modal-ov.open{display:grid}
+    .modal-box{
+      width:min(580px,calc(100vw - 32px));background:var(--card);
+      border:1px solid var(--border);border-radius:20px;
+      box-shadow:var(--sh-lg);padding:24px;
+      animation:slideUp .25s ease;
+    }
+    @keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .modal-title{font-size:1.2rem;font-weight:800;margin-bottom:6px}
+    .modal-sub{color:var(--muted);font-size:.87rem;margin-bottom:14px}
+    .how-steps{display:flex;flex-direction:column;gap:11px;margin:14px 0}
+    .how-step{display:flex;gap:11px;align-items:flex-start}
+    .step-n{
+      width:26px;height:26px;border-radius:50%;flex-shrink:0;
+      background:var(--primary-l);color:var(--primary);
+      display:grid;place-content:center;font-weight:800;font-size:.8rem;
+    }
+    .step-txt{font-size:.87rem;color:var(--text2);padding-top:3px}
+    .step-txt strong{color:var(--text)}
+    .legend{background:var(--bg2);border-radius:10px;padding:11px 13px;font-size:.82rem;color:var(--muted);margin:12px 0}
+    .modal-footer{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .modal-check{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);cursor:pointer}
+    .modal-check input{accent-color:var(--primary)}
+
+    /* ===== CONFETTI CANVAS ===== */
+    #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:200}
+
+    /* ===== SKELETON ===== */
+    .skel{
+      background:linear-gradient(90deg,var(--bg2) 25%,var(--card2) 50%,var(--bg2) 75%);
+      background-size:200% 100%;border-radius:6px;
+      animation:shimmer 1.4s infinite linear;
+    }
+    @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:var(--bg2)}
+    ::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px}
   </style>
 </head>
 <body>
-  <header aria-label="Top bar">
-    <div class="container row">
-      <a class="brand" href="./">
-        <div class="logo" aria-hidden="true">TG</div>
-        <div class="title">
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <header class="site-header" aria-label="Site header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🗺️</div>
+        <div class="brand-text">
           <h1>TripGuessr</h1>
-          <p>Guess today’s drive time. <strong>Within 10%</strong> counts as a win.</p>
+          <p>Guess the drive time — ±10% wins</p>
         </div>
-      </a>
-      <div class="controls">
-        <button id="helpBtn" class="btn small" aria-haspopup="dialog" aria-controls="helpModal">How it works</button>
-        <button id="themeBtn" class="btn small" aria-pressed="false">Dark</button>
-        <button id="csvBtn" class="btn small">Download CSV</button>
-        <button id="slackBtn" class="btn small" aria-pressed="false" title="Post results to Slack when enabled">Slack Share: Off</button>
+      </div>
+      <div class="header-acts">
+        <button id="helpBtn" class="btn" aria-haspopup="dialog">How to Play</button>
+        <button id="themeBtn" class="btn" aria-label="Toggle theme">☀️ Light</button>
+        <button id="csvBtn" class="btn" aria-label="Export CSV">↓ CSV</button>
       </div>
     </div>
   </header>
 
-  <main class="container" role="main">
-    <div class="grid">
-      <section class="card" aria-label="Map">
-        <p id="triesBanner" class="tries-banner">Tries left: 5 of 5</p>
-        <div id="map" role="img" aria-label="Map preview of today’s route"></div>
-        <p id="todayMeta" class="challenge" aria-live="polite"></p>
-        <div id="mapError" class="card" style="margin-top:12px; display:none">
-          <strong>Heads up:</strong> the live route couldn’t be loaded right now.
-          We’ll use an estimated drive time for today so you can still play.
+  <main class="wrap" role="main">
+    <div class="game-grid">
+
+      <!-- MAP -->
+      <section class="card map-card" aria-label="Route map">
+        <div class="map-top">
+          <span class="map-label">Today's Route</span>
+          <span id="mapStatus">Loading…</span>
+        </div>
+        <div id="map" role="img" aria-label="Map showing today's driving route"></div>
+        <div class="map-bottom">
+          <div class="lm-badges" id="lmBadges" aria-label="Landmark names">
+            <div class="skel" style="width:110px;height:22px"></div>
+            <div class="skel" style="width:110px;height:22px"></div>
+          </div>
+          <div id="streakBadge" class="streak-badge" style="display:none" aria-live="polite">
+            🔥 <span id="streakNum">0</span>-day streak
+          </div>
+        </div>
+        <div id="errBanner" class="error-banner">
+          ⚠️ Live route unavailable — using estimated drive time.
         </div>
       </section>
 
-      <aside class="card" aria-label="Enter your guess">
-        <div class="guess-panel">
-          <span class="label">Enter your guess</span>
-          <h3 style="margin:6px 0 10px 0; font-size:1.25rem">How long will the drive take?</h3>
+      <!-- GAME PANEL -->
+      <aside class="card game-panel" aria-label="Game controls">
 
-          <div class="row" style="gap:10px">
-            <div class="input" role="group" aria-label="Enter minutes">
-              <input id="guessInput" type="number" min="1" inputmode="numeric" placeholder="e.g., 42" aria-label="Minutes" />
-              <span class="suffix">minutes</span>
-            </div>
-            <button id="submitBtn" class="btn primary">Submit Guess</button>
-            <button id="copyBtn" class="btn">Copy Result</button>
+        <!-- Route details -->
+        <div class="ps">
+          <div class="ps-label">Today's Challenge</div>
+          <div class="city-name">
+            <span id="cityEmoji">📍</span>
+            <span id="cityName">Loading…</span>
           </div>
-
-          <p class="hint"><strong>You get 5 tries per day.</strong> ±10% counts as a win (we don’t reveal the actual time).</p>
-          <p id="result" class="result" aria-live="polite"></p>
+          <div class="route-pts">
+            <div class="route-pt">
+              <div class="pt-marker a">A</div>
+              <div class="pt-name" id="ptA">—</div>
+            </div>
+            <div class="route-arrow-sep">↓</div>
+            <div class="route-pt">
+              <div class="pt-marker b">B</div>
+              <div class="pt-name" id="ptB">—</div>
+            </div>
+          </div>
         </div>
 
-        <div style="height:12px"></div>
-
-        <div class="label">Track Your Progress</div>
-        <p class="hint">Track on this device. Add email to keep history here across sessions.</p>
-        <div class="email-row">
-          <input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com" />
-          <button id="saveEmailBtn" class="btn">Save Email</button>
-        </div>
-        <div style="height:8px"></div>
-        <div class="row" style="gap:8px">
-          <button id="reportBtn" class="btn small">View Report</button>
-          <button id="clearBtn" class="btn small">Clear Email Data</button>
+        <!-- Tries -->
+        <div class="ps">
+          <div class="tries-row">
+            <div class="ps-label" style="margin:0">Tries</div>
+            <div class="tries-dots" id="triesDots" aria-label="Try indicators">
+              <div class="try-dot"></div><div class="try-dot"></div><div class="try-dot"></div>
+              <div class="try-dot"></div><div class="try-dot"></div>
+            </div>
+            <div class="tries-txt" id="triesTxt">5 left</div>
+          </div>
         </div>
 
-        <div style="height:14px"></div>
-        <div class="stats" aria-label="Summary stats">
-          <div class="stat"><div class="t">Games</div><div id="sGames" class="v">0</div></div>
-          <div class="stat"><div class="t">Wins (≤10%)</div><div id="sWins" class="v">0</div></div>
-          <div class="stat"><div class="t">Best Guess</div><div id="sBest" class="v">–</div></div>
+        <!-- Guess history -->
+        <div class="ps">
+          <div class="ps-label">Guesses</div>
+          <div id="guessList" class="guess-list">
+            <div class="guess-empty" id="guessEmpty">Make your first guess below ↓</div>
+          </div>
         </div>
+
+        <!-- Input -->
+        <div class="ps">
+          <div class="ps-label">Your Guess</div>
+          <div class="guess-wrap">
+            <input
+              id="guessInput" type="number" min="1" max="300"
+              inputmode="numeric" placeholder="e.g. 42"
+              aria-label="Guess drive time in minutes"
+            />
+            <div class="guess-suffix">min</div>
+          </div>
+          <button id="submitBtn" class="btn-primary" aria-label="Submit guess">Submit Guess</button>
+          <div id="hintBox" class="hint-box" aria-live="polite"></div>
+          <div id="resultReveal" class="result-reveal" aria-live="assertive">
+            <span id="resultEmoji" class="result-emoji"></span>
+            <div id="resultHl" class="result-hl"></div>
+            <div id="resultActual" class="result-actual"></div>
+            <div id="resultSub" class="result-sub"></div>
+          </div>
+        </div>
+
+        <!-- Share (after game) -->
+        <div id="shareSec" class="ps share-sec">
+          <div class="ps-label">Share Result</div>
+          <div id="shareGrid" class="share-grid"></div>
+          <div class="share-acts">
+            <button id="copyFullBtn" class="btn btn-share">📋 Copy Full Result</button>
+            <button id="copyEmojiBtn" class="btn" style="font-size:.78rem">Emoji Only</button>
+          </div>
+        </div>
+
       </aside>
     </div>
 
-    <section class="card" style="margin-top:18px" aria-label="Recent results">
-      <h3 style="margin:0 0 8px 0">Your Recent Results (This Device)</h3>
-      <div style="overflow:auto">
+    <!-- Stats bar -->
+    <div class="stats-bar" aria-label="Your statistics">
+      <div class="stat-card">
+        <div class="stat-v warn" id="statStreak">0</div>
+        <div class="stat-lbl">🔥 Streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v primary" id="statGames">0</div>
+        <div class="stat-lbl">Games</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v accent" id="statWins">0</div>
+        <div class="stat-lbl">Wins</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v" id="statRate">—</div>
+        <div class="stat-lbl">Win Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-v" id="statAvg">—</div>
+        <div class="stat-lbl">Avg Error</div>
+      </div>
+    </div>
+
+    <!-- History table -->
+    <section class="card hist-card" aria-label="Game history">
+      <div class="hist-top">
+        <h3>Recent Games</h3>
+        <button id="csvBtn2" class="btn" style="font-size:.77rem">↓ Export CSV</button>
+      </div>
+      <div style="overflow-x:auto">
         <table>
           <thead>
             <tr>
-              <th>Date</th><th>Guess</th><th>Outcome</th><th>Diff</th>
+              <th>Date</th><th>City</th><th>Route</th>
+              <th>Tries</th><th>Result</th><th>Best Guess</th>
             </tr>
           </thead>
-          <tbody id="recentTbody"></tbody>
+          <tbody id="histBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px 14px">No games yet — play today's challenge!</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <!-- Onboarding Modal -->
-  <dialog id="helpModal" class="modal" aria-labelledby="helpTitle" aria-modal="true">
-    <div class="sheet" role="document">
-      <header>
-        <h2 id="helpTitle" style="margin:0">How TripGuessr works</h2>
-        <p class="steps">A fresh route appears every day. Guess the driving time between two landmarks in a metro area.</p>
-      </header>
-      <ol style="padding-left:18px; margin:8px 0; color:var(--muted)">
-        <li><strong>Look at the map</strong> for start (A) and end (B) landmarks. We don’t reveal the exact route.</li>
-        <li><strong>Guess the total minutes.</strong> You get <strong>5 tries</strong> per day.</li>
-        <li><strong>Win</strong> if you’re within <strong>±10%</strong> of the (hidden) drive time.</li>
-        <li>Use <strong>Copy Result</strong> to share your score (Slack-style message). Enable <strong>Slack Share</strong> to auto-post.</li>
-        <li>Toggle <strong>Dark/Light</strong>. Map restyles to match.</li>
-      </ol>
-      <p class="hint">Tip: keyboard submit with <kbd>Enter</kbd>. Increase contrast via Dark mode if labels are hard to read.</p>
-      <div class="actions">
-        <label style="display:flex; align-items:center; gap:8px; margin-right:auto">
-          <input id="dontShowAgain" type="checkbox" /> Don’t show again
+  <!-- How to Play modal -->
+  <div id="helpModal" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-box">
+      <h2 class="modal-title" id="helpTitle">How to Play TripGuessr</h2>
+      <p class="modal-sub">A new driving challenge every day — guess the time between two real landmarks.</p>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="step-n">1</div>
+          <div class="step-txt"><strong>Study the map.</strong> Two landmarks are shown — A (start) and B (end). The route is drawn but the drive time is hidden.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-n">2</div>
+          <div class="step-txt"><strong>Enter a guess</strong> in minutes. After each wrong guess you'll see a hint: ⬆️ Too high or ⬇️ Too low.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-n">3</div>
+          <div class="step-txt"><strong>You get 5 tries.</strong> Win if your guess is within <strong>±10%</strong> of the actual drive time.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-n">4</div>
+          <div class="step-txt"><strong>Share your result</strong> as an emoji grid — build your daily streak!</div>
+        </div>
+      </div>
+      <div class="legend">
+        🟩 <strong style="color:var(--text)">Win</strong> — within ±10% &nbsp;·&nbsp;
+        🟨 <strong style="color:var(--text)">Close</strong> — within ±20% &nbsp;·&nbsp;
+        🟥 <strong style="color:var(--text)">Miss</strong> — more than 20% off
+      </div>
+      <div class="modal-footer">
+        <label class="modal-check">
+          <input type="checkbox" id="dontShow" /> Don't show again
         </label>
-        <button id="closeHelpBtn" class="btn primary">Let’s play</button>
+        <button id="closeHelp" class="btn-primary" style="width:auto;padding:10px 22px">Let's Play!</button>
       </div>
     </div>
-  </dialog>
-
-  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  </div>
 
   <script>
-    // ------------------------ THEME (persisted) ------------------------
-    (function applyThemeFromStorage(){
-      try{
-        const pref = localStorage.getItem('tg_theme');
-        if(pref === 'dark'){ document.documentElement.classList.add('dark'); }
-        else{ document.documentElement.classList.remove('dark'); }
-        const themeBtn = document.getElementById('themeBtn');
-        if(themeBtn) themeBtn.textContent = document.documentElement.classList.contains('dark') ? 'Light' : 'Dark';
-      }catch(e){}
-    })();
+  const CFG = {
+    WIN: 0.10, CLOSE: 0.20, MAX_TRIES: 5, MAX_HIST: 60,
+    URL: "https://jaceybarra.github.io/TripGuessr/",
+  };
+  const K = {
+    theme:'tg_theme', results:'tg_results_v4', play:'tg_play_v4',
+    streak:'tg_streak_v4', seen:'tg_seen_v3', actual:'tg_actual_',
+  };
 
-    // ------------------------ CONFIG ------------------------
-    const TOLERANCE_PERCENT = 10;
-    const MAX_TRIES_PER_DAY = 5;
-    const MAX_RECENT_ROWS = 12;
-    const MAX_MINUTES = 60;         // cap challenges to ~≤ 60 minutes
-    const MIN_KM = 5, MAX_KM = 80;  // min/max distance between landmarks
-    const PUBLIC_URL = "https://jaceybarra.github.io/TripGuessr/";
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function load(k,d){try{const s=localStorage.getItem(k);return s!=null?JSON.parse(s):d}catch(e){return d}}
 
-    // Optional Slack webhook (leave empty to disable auto-post)
-    let SLACK_WEBHOOK_URL = ""; // <-- put your Slack Incoming Webhook URL here (optional)
-    let USE_SLACK = false;
+  function todayKey(){
+    const d=new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function yesterday(){
+    const d=new Date(); d.setDate(d.getDate()-1);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function toMins(s){return Math.round(s/60)}
+  function pctErr(g,a){return a<=0?1:Math.abs(g-a)/a}
+  function outcome(g,a){
+    const p=pctErr(g,a);
+    return p<=CFG.WIN?'win':p<=CFG.CLOSE?'near':'lose';
+  }
 
-    // Storage keys
-    const DEVICE_KEY = "tg_device_id_v2";
-    const DEVICE_RESULTS_KEY = "tg_device_results_v2";
-    const EMAIL_KEY = "tg_email_v2";
-    const PLAY_STATE_KEY = "tg_play_state_v1";
-    const SEEN_ONBOARDING_KEY = "tg_seen_onboarding";
+  function xmur3(s){
+    let h=1779033703^s.length;
+    for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+    return()=>{h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return(h^=h>>>16)>>>0}
+  }
+  function sfc32(a,b,c,d){
+    return()=>{a>>>=0;b>>>=0;c>>>=0;d>>>=0;let t=(a+b)|0;a=b^b>>>9;b=c+(c<<3)|0;c=c<<21|c>>>11;d=d+1|0;t=t+d|0;c=c+t|0;return(t>>>0)/4294967296}
+  }
+  function seededRng(seed){const s=xmur3(seed);return sfc32(s(),s(),s(),s())}
 
-    // ------------------------ UTIL ------------------------
-    const $ = sel => document.querySelector(sel);
-    function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-    function saveJSON(k,o){ try{ localStorage.setItem(k, JSON.stringify(o)); }catch(e){} }
-    function loadJSON(k,f){ try{ const s=localStorage.getItem(k); return s?JSON.parse(s):f; }catch(e){ return f; } }
-    function getDeviceId(){ let id=localStorage.getItem(DEVICE_KEY); if(!id){ id="dev_"+Math.random().toString(36).slice(2)+"_"+Date.now().toString(36); localStorage.setItem(DEVICE_KEY,id);} return id; }
-    function download(filename, text){ const blob=new Blob([text],{type:"text/csv;charset=utf-8;"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
-    function toMinutes(s){ return Math.round(s/60); }
-    function percentError(g,a){ return a<=0 ? 1 : Math.abs(g-a)/a; }
+  function kmBetween(a,b){
+    const R=6371,r=d=>d*Math.PI/180;
+    const dLat=r(b.lat-a.lat),dLng=r(b.lng-a.lng);
+    const x=Math.sin(dLat/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLng/2)**2;
+    return 2*R*Math.asin(Math.sqrt(x));
+  }
+  function airEstimate(a,b){return Math.max(5,Math.round((kmBetween(a,b)*.621371/35)*60))}
 
-    // Seeded RNG (same each calendar day)
-    function xmur3(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return function(){ h=Math.imul(h^(h>>>16),2246822507); h=Math.imul(h^(h>>>13),3266489909); return (h^=h>>>16)>>>0; } }
-    function sfc32(a,b,c,d){ return function(){ a>>>=0;b>>>=0;c>>>=0;d>>>=0; let t=(a+b)|0; a=b^b>>>9; b=c+(c<<3)|0; c=c<<21|c>>>11; d=d+1|0; t=t+d|0; c=c+t|0; return (t>>>0)/4294967296; } }
-    function seededRandom(seed){ const s=xmur3(seed); return sfc32(s(),s(),s(),s()); }
+  const METROS=[
+    {name:"Boston, MA",emoji:"🏛️",lm:[
+      {n:"Fenway Park",lat:42.3467,lng:-71.0972},
+      {n:"Harvard Yard",lat:42.3745,lng:-71.1180},
+      {n:"Boston Common",lat:42.3550,lng:-71.0656},
+      {n:"TD Garden",lat:42.3663,lng:-71.0622},
+      {n:"Logan Airport",lat:42.3643,lng:-71.0058},
+      {n:"MIT Campus",lat:42.3601,lng:-71.0942},
+    ]},
+    {name:"New York City, NY",emoji:"🗽",lm:[
+      {n:"Central Park (Bethesda Terrace)",lat:40.7740,lng:-73.9709},
+      {n:"Times Square",lat:40.7580,lng:-73.9855},
+      {n:"Yankee Stadium",lat:40.8296,lng:-73.9262},
+      {n:"Citi Field",lat:40.7571,lng:-73.8458},
+      {n:"Brooklyn Bridge",lat:40.7061,lng:-73.9969},
+      {n:"JFK Airport",lat:40.6413,lng:-73.7781},
+    ]},
+    {name:"Los Angeles, CA",emoji:"🌴",lm:[
+      {n:"Griffith Observatory",lat:34.1184,lng:-118.3004},
+      {n:"Dodger Stadium",lat:34.0739,lng:-118.2400},
+      {n:"Santa Monica Pier",lat:34.0092,lng:-118.4976},
+      {n:"SoFi Stadium",lat:33.9536,lng:-118.3390},
+      {n:"Universal Studios Hollywood",lat:34.1378,lng:-118.3533},
+      {n:"LAX Airport",lat:33.9428,lng:-118.4100},
+    ]},
+    {name:"San Francisco Bay Area, CA",emoji:"🌉",lm:[
+      {n:"Golden Gate Park",lat:37.7694,lng:-122.4862},
+      {n:"Oracle Park",lat:37.7786,lng:-122.3893},
+      {n:"UC Berkeley (Sather Tower)",lat:37.8719,lng:-122.2585},
+      {n:"Stanford Main Quad",lat:37.4275,lng:-122.1697},
+      {n:"Fisherman's Wharf",lat:37.8080,lng:-122.4150},
+      {n:"SFO Airport",lat:37.6190,lng:-122.3749},
+    ]},
+    {name:"Washington, DC",emoji:"🏛️",lm:[
+      {n:"Lincoln Memorial",lat:38.8893,lng:-77.0502},
+      {n:"US Capitol",lat:38.8899,lng:-77.0091},
+      {n:"National Zoo",lat:38.9296,lng:-77.0497},
+      {n:"Nationals Park",lat:38.8730,lng:-77.0074},
+      {n:"Pentagon",lat:38.8707,lng:-77.0558},
+      {n:"Dulles Airport",lat:38.9445,lng:-77.4558},
+    ]},
+    {name:"Chicago, IL",emoji:"🌆",lm:[
+      {n:"Millennium Park (The Bean)",lat:41.8828,lng:-87.6233},
+      {n:"Wrigley Field",lat:41.9484,lng:-87.6555},
+      {n:"Soldier Field",lat:41.8623,lng:-87.6167},
+      {n:"O'Hare Airport",lat:41.9742,lng:-87.9073},
+      {n:"Navy Pier",lat:41.8918,lng:-87.6050},
+      {n:"University of Chicago",lat:41.7886,lng:-87.5987},
+    ]},
+    {name:"Miami, FL",emoji:"🌊",lm:[
+      {n:"South Beach (Ocean Drive)",lat:25.7742,lng:-80.1300},
+      {n:"Hard Rock Stadium",lat:25.9580,lng:-80.2389},
+      {n:"Wynwood Walls",lat:25.8003,lng:-80.1996},
+      {n:"Vizcaya Museum & Gardens",lat:25.7447,lng:-80.1578},
+      {n:"Miami Int'l Airport",lat:25.7959,lng:-80.2870},
+      {n:"Marlins Park",lat:25.7781,lng:-80.2203},
+    ]},
+    {name:"Seattle, WA",emoji:"🌧️",lm:[
+      {n:"Space Needle",lat:47.6205,lng:-122.3493},
+      {n:"Pike Place Market",lat:47.6097,lng:-122.3422},
+      {n:"T-Mobile Park",lat:47.5914,lng:-122.3328},
+      {n:"University of Washington",lat:47.6553,lng:-122.3035},
+      {n:"SeaTac Airport",lat:47.4502,lng:-122.3088},
+      {n:"Amazon Spheres",lat:47.6154,lng:-122.3398},
+    ]},
+    {name:"Denver, CO",emoji:"🏔️",lm:[
+      {n:"Red Rocks Amphitheatre",lat:39.6654,lng:-105.2057},
+      {n:"Coors Field",lat:39.7559,lng:-104.9942},
+      {n:"Denver Int'l Airport",lat:39.8561,lng:-104.6737},
+      {n:"Denver Art Museum",lat:39.7392,lng:-104.9873},
+      {n:"Empower Field (Broncos)",lat:39.7439,lng:-105.0201},
+      {n:"University of Denver",lat:39.6767,lng:-104.9618},
+    ]},
+    {name:"Austin, TX",emoji:"🤠",lm:[
+      {n:"Congress Avenue Bridge",lat:30.2627,lng:-97.7450},
+      {n:"UT Austin Tower",lat:30.2849,lng:-97.7402},
+      {n:"Austin-Bergstrom Airport",lat:30.1975,lng:-97.6664},
+      {n:"Circuit of the Americas",lat:30.1328,lng:-97.6411},
+      {n:"Moody Center (UT Arena)",lat:30.2836,lng:-97.7369},
+      {n:"6th Street District",lat:30.2669,lng:-97.7428},
+    ]},
+    {name:"Nashville, TN",emoji:"🎸",lm:[
+      {n:"Broadway (Honky Tonk Row)",lat:36.1601,lng:-86.7784},
+      {n:"Vanderbilt University",lat:36.1447,lng:-86.8027},
+      {n:"Nashville Int'l Airport",lat:36.1263,lng:-86.6774},
+      {n:"Nissan Stadium (Titans)",lat:36.1665,lng:-86.7713},
+      {n:"The Parthenon",lat:36.1496,lng:-86.8154},
+      {n:"Grand Ole Opry",lat:36.2007,lng:-86.6917},
+    ]},
+    {name:"Atlanta, GA",emoji:"🍑",lm:[
+      {n:"Centennial Olympic Park",lat:33.7593,lng:-84.3944},
+      {n:"Georgia Tech",lat:33.7756,lng:-84.3963},
+      {n:"Hartsfield-Jackson Airport",lat:33.6407,lng:-84.4277},
+      {n:"State Farm Arena (Hawks)",lat:33.7572,lng:-84.3964},
+      {n:"Stone Mountain Park",lat:33.8081,lng:-84.1701},
+      {n:"Truist Park (Braves)",lat:33.8908,lng:-84.4678},
+    ]},
+    {name:"Philadelphia, PA",emoji:"🔔",lm:[
+      {n:"Liberty Bell Center",lat:39.9490,lng:-75.1503},
+      {n:"Citizens Bank Park",lat:39.9061,lng:-75.1665},
+      {n:"Philadelphia Museum of Art",lat:39.9656,lng:-75.1808},
+      {n:"University of Pennsylvania",lat:39.9522,lng:-75.1932},
+      {n:"Philadelphia Int'l Airport",lat:39.8744,lng:-75.2424},
+      {n:"Lincoln Financial Field",lat:39.9008,lng:-75.1675},
+    ]},
+    {name:"Phoenix, AZ",emoji:"☀️",lm:[
+      {n:"Desert Botanical Garden",lat:33.4614,lng:-111.9442},
+      {n:"Chase Field (Diamondbacks)",lat:33.4455,lng:-112.0667},
+      {n:"Phoenix Sky Harbor Airport",lat:33.4373,lng:-112.0078},
+      {n:"Camelback Mountain",lat:33.5189,lng:-111.9726},
+      {n:"ASU Tempe Campus",lat:33.4255,lng:-111.9400},
+      {n:"Footprint Center (Suns)",lat:33.4458,lng:-112.0714},
+    ]},
+    {name:"Portland, OR",emoji:"🌲",lm:[
+      {n:"Powell's Books",lat:45.5231,lng:-122.6812},
+      {n:"Providence Park (Timbers)",lat:45.5214,lng:-122.6918},
+      {n:"Portland Int'l Airport",lat:45.5898,lng:-122.5951},
+      {n:"OHSU (Oregon Health & Science)",lat:45.4978,lng:-122.6850},
+      {n:"Washington Park (Zoo)",lat:45.5173,lng:-122.7092},
+      {n:"Moda Center (Trail Blazers)",lat:45.5318,lng:-122.6664},
+    ]},
+  ];
 
-    // Haversine (km)
-    function kmBetween(a,b){
-      const R=6371,toRad=d=>d*Math.PI/180; const dLat=toRad(b.lat-a.lat), dLng=toRad(b.lng-a.lng);
-      const s1=Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)**2;
-      return 2*R*Math.asin(Math.sqrt(s1));
-    }
+  const MIN_KM=5, MAX_KM=110;
 
-    // ------------------------ LANDMARKS ------------------------
-    const METROS = [
-      { name:"Boston, MA", landmarks:[
-        {n:"Fenway Park", c:"Boston, MA", lat:42.346676, lng:-71.097218},
-        {n:"Harvard Yard", c:"Cambridge, MA", lat:42.374541, lng:-71.118021},
-        {n:"Boston Common", c:"Boston, MA", lat:42.35501, lng:-71.06562},
-        {n:"TD Garden", c:"Boston, MA", lat:42.366303, lng:-71.062228}
-      ]},
-      { name:"New York City, NY", landmarks:[
-        {n:"Central Park (Bethesda Terrace)", c:"NYC, NY", lat:40.774036, lng:-73.970872},
-        {n:"Times Square", c:"NYC, NY", lat:40.758001, lng:-73.9855},
-        {n:"Yankee Stadium", c:"Bronx, NY", lat:40.829643, lng:-73.926175},
-        {n:"Citi Field", c:"Queens, NY", lat:40.757088, lng:-73.845821}
-      ]},
-      { name:"Los Angeles, CA", landmarks:[
-        {n:"Griffith Observatory", c:"Los Angeles, CA", lat:34.118434, lng:-118.300393},
-        {n:"Dodger Stadium", c:"Los Angeles, CA", lat:34.073851, lng:-118.239958},
-        {n:"Santa Monica Pier", c:"Santa Monica, CA", lat:34.009242, lng:-118.497604},
-        {n:"Crypto.com Arena", c:"Los Angeles, CA", lat:34.043017, lng:-118.267254}
-      ]},
-      { name:"San Francisco Bay Area, CA", landmarks:[
-        {n:"Golden Gate Park (Music Concourse)", c:"San Francisco, CA", lat:37.769421, lng:-122.486214},
-        {n:"Oracle Park", c:"San Francisco, CA", lat:37.778595, lng:-122.38927},
-        {n:"UC Berkeley (Sather Tower)", c:"Berkeley, CA", lat:37.871906, lng:-122.258522},
-        {n:"Stanford Main Quad", c:"Stanford, CA", lat:37.4275, lng:-122.1697}
-      ]},
-      { name:"Washington, DC", landmarks:[
-        {n:"Lincoln Memorial", c:"Washington, DC", lat:38.889268, lng:-77.050176},
-        {n:"United States Capitol", c:"Washington, DC", lat:38.889939, lng:-77.009051},
-        {n:"Smithsonian National Zoo", c:"Washington, DC", lat:38.9296, lng:-77.0497},
-        {n:"Nationals Park", c:"Washington, DC", lat:38.873, lng:-77.0074}
-      ]}
-    ];
-
-    function buildCandidates(metro){
-      const out=[]; const L=metro.landmarks;
-      for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){
-        const a=L[i], b=L[j]; const km=kmBetween(a,b);
-        if(km>=MIN_KM && km<=MAX_KM) out.push([a,b]);
+  function buildPairs(metro){
+    const out=[];
+    for(let i=0;i<metro.lm.length;i++)
+      for(let j=i+1;j<metro.lm.length;j++){
+        const km=kmBetween(metro.lm[i],metro.lm[j]);
+        if(km>=MIN_KM&&km<=MAX_KM) out.push([metro.lm[i],metro.lm[j]]);
       }
-      return out;
+    return out;
+  }
+
+  function pickDaily(){
+    const rng=seededRng(todayKey());
+    const metro=METROS[Math.floor(rng()*METROS.length)];
+    const pairs=buildPairs(metro);
+    for(let i=pairs.length-1;i>0;i--){
+      const j=Math.floor(rng()*(i+1));
+      [pairs[i],pairs[j]]=[pairs[j],pairs[i]];
     }
-    function pickDailyMetroAndPair(){
-      const rnd = seededRandom(todayKey());
-      const metro = METROS[Math.floor(rnd()*METROS.length)];
-      const pairs = buildCandidates(metro);
-      for(let i=pairs.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [pairs[i],pairs[j]]=[pairs[j],pairs[i]]; }
-      return { metro, a:pairs[0][0], b:pairs[0][1] };
-    }
+    return{metro,a:pairs[0][0],b:pairs[0][1]};
+  }
 
-    // ------------------------ MAP ------------------------
-    let map, directionsService, directionsRenderer, startMarker, endMarker, currentActualMinutes = null;
+  const {metro:TODAY_METRO,a:TODAY_A,b:TODAY_B}=pickDaily();
 
-    const MAP_STYLES_DARK = [
-      {elementType:"geometry",stylers:[{color:"#0b1220"}]},
-      {elementType:"labels.text.fill",stylers:[{color:"#e5e7eb"}]},
-      {featureType:"poi",stylers:[{visibility:"off"}]},
-      {featureType:"road",elementType:"geometry",stylers:[{color:"#29415f"}]},
-      {featureType:"road",elementType:"labels.text.fill",stylers:[{color:"#c7d2fe"}]},
-      {featureType:"water",stylers:[{color:"#0e1726"}]}
-    ];
-    const MAP_STYLES_LIGHT = [
-      {featureType:"poi",stylers:[{visibility:"off"}]},
-      {featureType:"road",elementType:"geometry",stylers:[{color:"#e5edff"}]}
-    ];
+  let actualMinutes=null;
+  function getCachedActual(){
+    const v=localStorage.getItem(K.actual+todayKey());
+    return v!=null?parseInt(v,10):null;
+  }
+  function setCachedActual(m){
+    localStorage.setItem(K.actual+todayKey(),String(m));
+    actualMinutes=m;
+  }
 
-    function getRouteColor(){
-      return document.documentElement.classList.contains('dark') ? "#60a5fa" : "#2563eb";
-    }
+  let mapObj,dirSvc,dirRend;
 
-    function setMarkers(a,b){
-      if(startMarker) startMarker.setMap(null);
-      if(endMarker) endMarker.setMap(null);
-      startMarker = new google.maps.Marker({
-        position:{lat:a.lat, lng:a.lng}, map, title:`${a.n} (${a.c})`,
-        label:{text:"A", color:"#fff", fontWeight:"700"},
-        icon:{path:google.maps.SymbolPath.CIRCLE, scale:10, fillColor:"#10b981", fillOpacity:1, strokeColor:"#065f46", strokeWeight:2}
-      });
-      endMarker = new google.maps.Marker({
-        position:{lat:b.lat, lng:b.lng}, map, title:`${b.n} (${b.c})`,
-        label:{text:"B", color:"#fff", fontWeight:"700"},
-        icon:{path:google.maps.SymbolPath.CIRCLE, scale:10, fillColor:"#2563eb", fillOpacity:1, strokeColor:"#1e40af", strokeWeight:2}
-      });
-    }
-    function renderTodayMetaNames(metro,a,b){
-      const el = $("#todayMeta");
-      if(el) el.innerHTML = `Start: <strong>${a.n}</strong> (${a.c}) → End: <strong>${b.n}</strong> (${b.c}) — Metro: <strong>${metro.name}</strong>`;
-    }
-    function estimateByAir(a,b){
-      const miles = kmBetween(a,b) * 0.621371;
-      const mph = 35;
-      return Math.max(5, Math.round((miles / mph) * 60));
-    }
+  const MAP_DARK=[
+    {elementType:"geometry",stylers:[{color:"#0d0f17"}]},
+    {featureType:"water",stylers:[{color:"#090e1c"}]},
+    {featureType:"road",elementType:"geometry",stylers:[{color:"#1c2840"}]},
+    {featureType:"road.highway",elementType:"geometry",stylers:[{color:"#253657"}]},
+    {featureType:"road",elementType:"labels.text.fill",stylers:[{color:"#7a90bb"}]},
+    {featureType:"poi",stylers:[{visibility:"off"}]},
+    {featureType:"transit",stylers:[{visibility:"off"}]},
+    {elementType:"labels.text.fill",stylers:[{color:"#7a90cc"}]},
+    {elementType:"labels.icon",stylers:[{visibility:"off"}]},
+    {featureType:"administrative",elementType:"geometry",stylers:[{color:"#1e2840"}]},
+  ];
+  const MAP_LIGHT=[
+    {featureType:"poi",stylers:[{visibility:"off"}]},
+    {featureType:"transit",stylers:[{visibility:"off"}]},
+    {featureType:"road",elementType:"geometry",stylers:[{color:"#dde8ff"}]},
+    {featureType:"road.highway",elementType:"geometry",stylers:[{color:"#b8cfff"}]},
+    {elementType:"labels.icon",stylers:[{visibility:"off"}]},
+  ];
 
-    window.initMap = function initMap(){
-      try{
-        const dark = document.documentElement.classList.contains('dark');
-        map = new google.maps.Map(document.getElementById('map'), {
-          center:{lat:39.8283,lng:-98.5795}, zoom:4, disableDefaultUI:true, gestureHandling:'greedy',
-          styles: dark ? MAP_STYLES_DARK : MAP_STYLES_LIGHT
-        });
+  function isDark(){return document.documentElement.classList.contains('dark')}
+  function routeColor(){return isDark()?'#818cf8':'#4f46e5'}
 
-        directionsService = new google.maps.DirectionsService();
-        directionsRenderer = new google.maps.DirectionsRenderer({
-          suppressMarkers: true,
-          preserveViewport: false,
-          polylineOptions: { strokeColor: getRouteColor(), strokeWeight: 6, strokeOpacity: 0.95 }
-        });
-        directionsRenderer.setMap(map);
-
-        const {metro, a, b} = pickDailyMetroAndPair();
-        setMarkers(a,b);
-        renderTodayMetaNames(metro,a,b);
-
-        directionsService.route({
-          origin:{lat:a.lat,lng:a.lng}, destination:{lat:b.lat,lng:b.lng},
-          travelMode: google.maps.TravelMode.DRIVING
-        }, (res, status)=>{
-          if(status === "OK" && res.routes[0] && res.routes[0].legs[0]){
-            const leg = res.routes[0].legs[0];
-            currentActualMinutes = toMinutes(leg.duration.value);
-            directionsRenderer.setDirections(res); // draw the route polyline
-          } else {
-            $("#mapError").style.display = "block";
-            currentActualMinutes = estimateByAir(a,b);
-          }
-          enableGuessUI(currentActualMinutes == null);
-        });
-
-      }catch(e){
-        $("#mapError").style.display = "block";
-        // Fallback with generic center
-        map = new google.maps.Map(document.getElementById('map'), {center:{lat:39.8283,lng:-98.5795}, zoom:4, disableDefaultUI:true});
-        const {metro, a, b} = pickDailyMetroAndPair();
-        setMarkers(a,b); renderTodayMetaNames(metro,a,b);
-        currentActualMinutes = estimateByAir(a,b);
-        enableGuessUI(true);
-      }
-    };
-
-    // ------------------------ PLAY STATE ------------------------
-    function getPlayState(){
-      const d = todayKey();
-      let st = loadJSON(PLAY_STATE_KEY, null);
-      if(!st || st.date !== d){
-        st = { date:d, tries:0, won:false };
-        saveJSON(PLAY_STATE_KEY, st);
-      }
-      return st;
-    }
-    function setPlayState(st){ saveJSON(PLAY_STATE_KEY, st); }
-    function incrementTries(){ const st=getPlayState(); st.tries = Math.min(MAX_TRIES_PER_DAY, st.tries+1); setPlayState(st); return st; }
-    function setWon(){ const st=getPlayState(); st.won = true; setPlayState(st); return st; }
-    function triesLeft(){ const st=getPlayState(); return Math.max(0, MAX_TRIES_PER_DAY - st.tries); }
-    function isLocked(){ const st=getPlayState(); return st.won || st.tries >= MAX_TRIES_PER_DAY; }
-
-    function updateTriesBanner(){
-      const el = $("#triesBanner"); if(!el) return;
-      const st = getPlayState();
-      if(st.won){ el.textContent = `You already won today! (Tries used: ${st.tries}/${MAX_TRIES_PER_DAY})`; el.style.color="var(--accent)"; }
-      else if(st.tries >= MAX_TRIES_PER_DAY){ el.textContent = `You’ve used all ${MAX_TRIES_PER_DAY} tries today. Come back tomorrow!`; el.style.color="var(--danger)"; }
-      else { el.textContent = `Tries left: ${MAX_TRIES_PER_DAY - st.tries} of ${MAX_TRIES_PER_DAY}`; el.style.color="var(--muted)"; }
-    }
-    function enforceTriesUI(){
-      const st=getPlayState();
-      const locked = st.won || st.tries >= MAX_TRIES_PER_DAY;
-      const submitBtn = $("#submitBtn");
-      const guessInput = $("#guessInput");
-      if(submitBtn) submitBtn.disabled = locked;
-      if(guessInput) guessInput.disabled = locked;
-      updateTriesBanner();
-    }
-
-    // ------------------------ RESULTS STORAGE ------------------------
-    function addDeviceResult(r){
-      const arr = loadJSON(DEVICE_RESULTS_KEY, []);
-      arr.unshift(r);
-      while(arr.length > MAX_RECENT_ROWS) arr.pop();
-      saveJSON(DEVICE_RESULTS_KEY, arr);
-      renderRecent();
-      renderStats();
-    }
-
-    function renderRecent(){
-      const arr = loadJSON(DEVICE_RESULTS_KEY, []);
-      const tb = $("#recentTbody");
-      tb.innerHTML = "";
-      for(const r of arr){
-        const tr = document.createElement("tr");
-        const tag = r.outcome === "WIN" ? "tag" : (r.outcome === "NEAR" ? "tag near" : "tag lose");
-        tr.innerHTML = `
-          <td>${r.date}</td>
-          <td>${r.guess}m</td>
-          <td><span class="${tag}">${r.outcome}</span></td>
-          <td>${r.diff}</td>
-        `;
-        tb.appendChild(tr);
-      }
-    }
-
-    function renderStats(){
-      const arr = loadJSON(DEVICE_RESULTS_KEY, []);
-      $("#sGames").textContent = String(arr.length);
-      $("#sWins").textContent = String(arr.filter(r=>r.outcome==="WIN").length);
-      const best = arr
-        .filter(r=>r.outcome==="WIN")
-        .slice()
-        .sort((a,b)=>a.absErr - b.absErr)[0];
-      $("#sBest").textContent = best ? `${best.guess}m (Δ ${best.diff})` : "–";
-    }
-
-    // ------------------------ SLACK SHARE ------------------------
-    function slackTextSummary(resText){
-      const d = todayKey();
-      const meta = $("#todayMeta")?.textContent || "Today’s route";
-      return `*TripGuessr — ${d}*\n*Route:* ${meta}\n*Result:* ${resText}\n<${PUBLIC_URL}|Play here>`;
-    }
-    async function postToSlack(payload){
-      try{
-        if(!USE_SLACK || !SLACK_WEBHOOK_URL) return;
-        await fetch(SLACK_WEBHOOK_URL, {
-          method:"POST", headers:{"Content-Type":"application/json"},
-          body: JSON.stringify(payload)
-        });
-      }catch(e){ /* silent */ }
-    }
-
-    // ------------------------ CONFETTI ------------------------
-    function burstConfetti(){
-      const root = $("#confetti");
-      if(!root) return;
-      const colors = ["#a78bfa","#60a5fa","#34d399","#fbbf24","#f87171"];
-      for(let i=0;i<48;i++){
-        const s = document.createElement("span");
-        s.style.left = Math.random()*100 + "vw";
-        s.style.background = colors[Math.floor(Math.random()*colors.length)];
-        s.style.animationDelay = (Math.random()*0.3) + "s";
-        s.style.transform = `translateY(-20px) rotate(${Math.random()*180}deg)`;
-        root.appendChild(s);
-        setTimeout(()=>s.remove(), 1600);
-      }
-    }
-
-    // ------------------------ GAMEPLAY ------------------------
-    function enableGuessUI(){
-      const submitBtn=$("#submitBtn"), guessInput=$("#guessInput");
-      if(submitBtn) submitBtn.disabled=false;
-      if(guessInput){ guessInput.disabled=false; if(!isLocked()) guessInput.focus(); }
-      enforceTriesUI();
-    }
-
-    function formatDiff(guess, actual){
-      const abs = Math.abs(guess-actual);
-      const pct = actual>0 ? Math.round((abs/actual)*100) : 0;
-      return `${abs}m (${pct}%)`;
-    }
-
-    function handleSubmit(){
-      const st = getPlayState();
-      if(st.won || st.tries >= MAX_TRIES_PER_DAY) return;
-
-      const val = parseInt(($("#guessInput").value||"").trim(),10);
-      if(!val || val<=0){ $("#result").textContent = "Enter a positive number of minutes."; return; }
-      const actual = currentActualMinutes ?? 42; // fallback guard
-
-      incrementTries();
-
-      const perr = percentError(val, actual);
-      const outcome = perr <= (TOLERANCE_PERCENT/100) ? "WIN" : (perr <= .20 ? "NEAR" : "LOSE");
-
-      const resEl = $("#result");
-      if(outcome === "WIN"){
-        resEl.className = "result ok";
-        resEl.textContent = `You nailed it! Within ${TOLERANCE_PERCENT}% 🎉`;
-        setWon();
-        burstConfetti();
-      } else if(outcome === "NEAR"){
-        resEl.className = "result near";
-        resEl.textContent = `So close! You’re within 20%. Keep going.`;
-      } else {
-        resEl.className = "result no";
-        resEl.textContent = `Not quite. Try again!`;
-      }
-
-      const diff = formatDiff(val, actual);
-      const payloadText = slackTextSummary(`${outcome} — guess ${val}m | Δ ${diff}`);
-      navigator.clipboard?.writeText(payloadText).catch(()=>{});
-
-      // Save device result row
-      addDeviceResult({
-        date: todayKey(), guess: val, diff, absErr: Math.abs(val-actual), outcome
-      });
-
-      // Optionally auto-post to Slack
-      postToSlack({ text: payloadText });
-
-      enforceTriesUI();
-    }
-
-    // ------------------------ EVENTS ------------------------
-    window.addEventListener('DOMContentLoaded', () => {
-      // Theme toggle
-      $("#themeBtn").addEventListener('click', ()=>{
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('tg_theme', isDark ? 'dark' : 'light');
-        $("#themeBtn").textContent = isDark ? "Light" : "Dark";
-        // Restyle map + route
-        if(map) map.setOptions({ styles: isDark ? MAP_STYLES_DARK : MAP_STYLES_LIGHT });
-        if(directionsRenderer) directionsRenderer.setOptions({ polylineOptions: { strokeColor: getRouteColor(), strokeWeight: 6, strokeOpacity: 0.95 } });
-      });
-
-      // Help modal
-      const helpModal = $("#helpModal");
-      $("#helpBtn").addEventListener('click', ()=>{ helpModal.showModal(); });
-      $("#closeHelpBtn").addEventListener('click', ()=>{
-        if($("#dontShowAgain").checked){ localStorage.setItem(SEEN_ONBOARDING_KEY, "1"); }
-        helpModal.close();
-      });
-      if(!localStorage.getItem(SEEN_ONBOARDING_KEY)){ helpModal.showModal(); }
-
-      // Slack toggle
-      const slackBtn = $("#slackBtn");
-      function refreshSlackBtn(){
-        slackBtn.textContent = `Slack Share: ${USE_SLACK ? "On" : "Off"}`;
-        slackBtn.setAttribute("aria-pressed", String(USE_SLACK));
-        if(USE_SLACK && !SLACK_WEBHOOK_URL){
-          alert("Add your Slack Incoming Webhook URL in the code to enable posting.");
-          USE_SLACK = false;
-        }
-      }
-      slackBtn.addEventListener('click', ()=>{ USE_SLACK = !USE_SLACK; refreshSlackBtn(); });
-      refreshSlackBtn();
-
-      // CSV export
-      $("#csvBtn").addEventListener('click', ()=>{
-        const arr = loadJSON(DEVICE_RESULTS_KEY, []);
-        const header = "date,guess_minutes,outcome,diff\n";
-        const rows = arr.map(r => `${r.date},${r.guess},${r.outcome},${r.diff}`).join("\n");
-        download(`tripguessr_${getDeviceId()}.csv`, header + rows);
-      });
-
-      // Simple email store
-      const email = localStorage.getItem(EMAIL_KEY)||"";
-      $("#emailInput").value = email;
-      $("#saveEmailBtn").addEventListener('click', ()=>{
-        const v = $("#emailInput").value.trim();
-        localStorage.setItem(EMAIL_KEY, v);
-        alert("Saved. This stays only on this browser.");
-      });
-      $("#reportBtn").addEventListener('click', ()=>{
-        const arr = loadJSON(DEVICE_RESULTS_KEY, []);
-        alert(`Games: ${arr.length}\nWins: ${arr.filter(r=>r.outcome==="WIN").length}`);
-      });
-      $("#clearBtn").addEventListener('click', ()=>{
-        localStorage.removeItem(EMAIL_KEY);
-        alert("Email cleared.");
-      });
-
-      // Submit + Enter key
-      $("#submitBtn").addEventListener('click', handleSubmit);
-      $("#guessInput").addEventListener('keydown', (e)=>{ if(e.key==="Enter"){ handleSubmit(); } });
-
-      // Copy result (current summary)
-      $("#copyBtn").addEventListener('click', ()=>{
-        const arr = loadJSON(DEVICE_RESULTS_KEY, []);
-        const latest = arr[0];
-        if(!latest){ alert("Play first, then copy!"); return; }
-        const text = slackTextSummary(`${latest.outcome} — guess ${latest.guess}m | Δ ${latest.diff}`);
-        navigator.clipboard?.writeText(text).then(()=>{ $("#result").textContent = "Copied result to clipboard!"; })
-          .catch(()=>{ alert("Couldn’t copy. Your browser may block clipboard access."); });
-      });
-
-      // Initial render
-      renderRecent();
-      renderStats();
-      enforceTriesUI();
+  function placeMarkers(a,b){
+    new google.maps.Marker({
+      position:{lat:a.lat,lng:a.lng},map:mapObj,title:a.n,
+      label:{text:'A',color:'#fff',fontWeight:'800'},
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:12,fillColor:'#10b981',fillOpacity:1,strokeColor:'#065f46',strokeWeight:2}
     });
+    new google.maps.Marker({
+      position:{lat:b.lat,lng:b.lng},map:mapObj,title:b.n,
+      label:{text:'B',color:'#fff',fontWeight:'800'},
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:12,fillColor:'#6366f1',fillOpacity:1,strokeColor:'#3730a3',strokeWeight:2}
+    });
+  }
+
+  function updateUI_landmarks(){
+    $('#lmBadges').innerHTML=`
+      <div class="lm-badge a"><div class="dot a"></div>${TODAY_A.n}</div>
+      <div class="lm-badge b"><div class="dot b"></div>${TODAY_B.n}</div>`;
+    $('#mapStatus').textContent=TODAY_METRO.name;
+    $('#cityEmoji').textContent=TODAY_METRO.emoji;
+    $('#cityName').textContent=TODAY_METRO.name;
+    $('#ptA').textContent=TODAY_A.n;
+    $('#ptB').textContent=TODAY_B.n;
+  }
+
+  window.initMap=function(){
+    try{
+      mapObj=new google.maps.Map($('#map'),{
+        center:{lat:39.8283,lng:-98.5795},zoom:4,
+        disableDefaultUI:true,gestureHandling:'greedy',
+        styles:isDark()?MAP_DARK:MAP_LIGHT
+      });
+      dirSvc=new google.maps.DirectionsService();
+      dirRend=new google.maps.DirectionsRenderer({
+        suppressMarkers:true,preserveViewport:false,
+        polylineOptions:{strokeColor:routeColor(),strokeWeight:5,strokeOpacity:.9}
+      });
+      dirRend.setMap(mapObj);
+      placeMarkers(TODAY_A,TODAY_B);
+      updateUI_landmarks();
+
+      const cached=getCachedActual();
+      if(cached!=null){actualMinutes=cached}
+
+      dirSvc.route({
+        origin:{lat:TODAY_A.lat,lng:TODAY_A.lng},
+        destination:{lat:TODAY_B.lat,lng:TODAY_B.lng},
+        travelMode:google.maps.TravelMode.DRIVING
+      },(res,status)=>{
+        if(status==='OK'&&res.routes[0]?.legs[0]){
+          const mins=toMins(res.routes[0].legs[0].duration.value);
+          setCachedActual(mins);
+          dirRend.setDirections(res);
+        }else{
+          $('#errBanner').classList.add('show');
+          if(actualMinutes==null) setCachedActual(airEstimate(TODAY_A,TODAY_B));
+        }
+        enableGameUI();
+      });
+    }catch(e){
+      $('#errBanner').classList.add('show');
+      if(actualMinutes==null) setCachedActual(airEstimate(TODAY_A,TODAY_B));
+      enableGameUI();
+    }
+  };
+
+  function getPlay(){
+    const today=todayKey();
+    let st=load(K.play,null);
+    if(!st||st.date!==today){
+      st={date:today,tries:0,won:false,lost:false,guesses:[]};
+      save(K.play,st);
+    }
+    return st;
+  }
+  function savePlay(st){save(K.play,st)}
+  function gameOver(){const st=getPlay();return st.won||st.lost}
+
+  function getStreak(){return load(K.streak,{current:0,best:0,last:''})}
+  function updateStreak(won){
+    const s=getStreak();
+    const today=todayKey();
+    if(won){
+      if(s.last===today) return s;
+      s.current=s.last===yesterday()?s.current+1:1;
+      s.last=today;
+      s.best=Math.max(s.best,s.current);
+    }else{
+      if(s.last!==today) s.current=0;
+    }
+    save(K.streak,s);
+    return s;
+  }
+
+  function getResults(){return load(K.results,[])}
+  function addResult(r){
+    const arr=getResults();
+    arr.unshift(r);
+    while(arr.length>CFG.MAX_HIST) arr.pop();
+    save(K.results,arr);
+  }
+
+  function renderDots(){
+    const st=getPlay();
+    $$('#triesDots .try-dot').forEach((d,i)=>{
+      d.className='try-dot';
+      if(i<st.guesses.length) d.classList.add(st.guesses[i].outcome);
+    });
+    const txt=$('#triesTxt');
+    if(st.won){txt.textContent='🎉 Won!';txt.style.color='var(--accent)'}
+    else if(st.lost){txt.textContent='😔 Done';txt.style.color='var(--danger)'}
+    else{txt.textContent=`${CFG.MAX_TRIES-st.tries} left`;txt.style.color=''}
+  }
+
+  function renderGuesses(){
+    const st=getPlay();
+    const am=actualMinutes??getCachedActual();
+    const list=$('#guessList');
+    if(st.guesses.length===0){
+      list.innerHTML='<div class="guess-empty">Make your first guess below ↓</div>';
+      return;
+    }
+    list.innerHTML='';
+    st.guesses.forEach((g,i)=>{
+      const oc=g.outcome;
+      let arrow;
+      if(oc==='win') arrow='✅';
+      else if(am==null) arrow='•';
+      else arrow=g.guess>am?'⬆️':'⬇️';
+      const accuracy=oc==='win'?100:Math.max(5,Math.round(100-g.pctErr*250));
+      const tagTxt=oc==='win'?'WIN':oc==='near'?'CLOSE':'MISS';
+      const row=document.createElement('div');
+      row.className=`guess-row ${oc}`;
+      row.innerHTML=`
+        <div class="g-num">${i+1}</div>
+        <div class="g-val">${g.guess}m</div>
+        <div class="g-arr">${arrow}</div>
+        <div class="g-bar-wrap"><div class="g-bar ${oc}" style="width:0%"></div></div>
+        <div class="g-tag ${oc}">${tagTxt}</div>`;
+      list.appendChild(row);
+      requestAnimationFrame(()=>{
+        row.querySelector('.g-bar').style.width=accuracy+'%';
+      });
+    });
+  }
+
+  function renderHint(){
+    const st=getPlay();
+    const hb=$('#hintBox');
+    const am=actualMinutes??getCachedActual();
+    if(st.guesses.length===0||st.won||st.lost){
+      hb.textContent='';hb.className='hint-box';return;
+    }
+    const last=st.guesses[st.guesses.length-1];
+    if(last.outcome==='near'){
+      hb.textContent=`↔️ You're within 20% — just ${Math.round(last.pctErr*100)}% off. Keep narrowing it down!`;
+      hb.className='hint-box show close';
+    }else if(am!=null&&last.guess>am){
+      hb.textContent='⬆️ Too high — the actual drive is shorter. Try a smaller number.';
+      hb.className='hint-box show high';
+    }else if(am!=null){
+      hb.textContent='⬇️ Too low — the actual drive is longer. Try a bigger number.';
+      hb.className='hint-box show low';
+    }else{
+      hb.textContent='Keep guessing!';
+      hb.className='hint-box show close';
+    }
+  }
+
+  function renderResultReveal(){
+    const st=getPlay();
+    if(!st.won&&!st.lost) return;
+    const reveal=$('#resultReveal');
+    reveal.className=`result-reveal show ${st.won?'win':'lose'}`;
+    const am=actualMinutes??getCachedActual();
+    if(st.won){
+      const emojis=['🤯','🏆','🎉','✅','👍'];
+      $('#resultEmoji').textContent=emojis[Math.min(st.tries-1,emojis.length-1)];
+      $('#resultHl').className='result-hl win';
+      $('#resultHl').textContent=st.tries===1?'Perfect! First try! 🌟':st.tries===2?'Excellent! Second try!':`You nailed it in ${st.tries} tries!`;
+    }else{
+      $('#resultEmoji').textContent='😔';
+      $('#resultHl').className='result-hl lose';
+      $('#resultHl').textContent='Out of tries — better luck tomorrow!';
+    }
+    if(am!=null){
+      $('#resultActual').textContent=`Actual: ${am} minutes`;
+      $('#resultSub').textContent=`${TODAY_A.n} → ${TODAY_B.n}`;
+    }
+    $('#shareSec').classList.add('show');
+    renderShareGrid();
+  }
+
+  function renderShareGrid(){
+    const st=getPlay();
+    const em={win:'🟩',near:'🟨',lose:'🟥'};
+    $('#shareGrid').textContent=st.guesses.map(g=>em[g.outcome]).join(' ');
+  }
+
+  function buildShareText(){
+    const st=getPlay();
+    const em={win:'🟩',near:'🟨',lose:'🟥'};
+    const grid=st.guesses.map(g=>em[g.outcome]).join(' ');
+    const result=st.won?`Won ${st.tries}/${CFG.MAX_TRIES}`:`X/${CFG.MAX_TRIES}`;
+    const s=getStreak();
+    return[`TripGuessr ${todayKey()}`,`📍 ${TODAY_METRO.name}: ${TODAY_A.n} → ${TODAY_B.n}`,`${result}  ${grid}`,s.current>1?`🔥 ${s.current}-day streak`:'',CFG.URL].filter(Boolean).join('\n');
+  }
+
+  function renderStreakBadge(){
+    const s=getStreak();
+    const badge=$('#streakBadge');
+    if(s.current>0){badge.style.display='inline-flex';$('#streakNum').textContent=s.current;}
+    else badge.style.display='none';
+  }
+
+  function renderStats(){
+    const results=getResults();
+    const s=getStreak();
+    const wins=results.filter(r=>r.outcome==='win');
+    const avgErr=results.length?Math.round(results.reduce((a,r)=>a+r.pctErr,0)/results.length*100):null;
+    $('#statStreak').textContent=s.current;
+    $('#statGames').textContent=results.length;
+    $('#statWins').textContent=wins.length;
+    $('#statRate').textContent=results.length?`${Math.round(wins.length/results.length*100)}%`:'—';
+    $('#statAvg').textContent=avgErr!=null?`${avgErr}%`:'—';
+  }
+
+  function renderHistory(){
+    const results=getResults();
+    const tbody=$('#histBody');
+    if(results.length===0){
+      tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px 14px">No games yet — play today\'s challenge!</td></tr>';
+      return;
+    }
+    const lbls={win:'WIN',near:'CLOSE',lose:'MISS'};
+    tbody.innerHTML=results.map(r=>`<tr><td>${r.date}</td><td>${r.city||'—'}</td><td style="font-size:.78rem;color:var(--muted);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.routeA||'—'} → ${r.routeB||'—'}</td><td>${r.numGuesses||'—'}</td><td><span class="obadge ${r.outcome}">${lbls[r.outcome]||r.outcome}</span></td><td>${r.bestGuess!=null?r.bestGuess+'m':'—'}</td></tr>`).join('');
+  }
+
+  function enableGameUI(){
+    const st=getPlay();
+    const locked=st.won||st.lost;
+    $('#submitBtn').disabled=locked;
+    $('#guessInput').disabled=locked;
+    if(!locked) $('#guessInput').focus();
+    renderDots();renderGuesses();renderHint();renderStats();renderHistory();renderStreakBadge();
+    if(gameOver()) renderResultReveal();
+  }
+
+  function handleSubmit(){
+    const st=getPlay();
+    if(st.won||st.lost) return;
+    const raw=parseInt(($('#guessInput').value||'').trim(),10);
+    if(!raw||raw<1||raw>300){
+      const hb=$('#hintBox');
+      hb.textContent='Please enter a valid number (1–300 minutes).';
+      hb.className='hint-box show close';
+      return;
+    }
+    const actual=actualMinutes??getCachedActual()??42;
+    const pct=pctErr(raw,actual);
+    const oc=outcome(raw,actual);
+    st.guesses.push({guess:raw,pctErr:pct,outcome:oc});
+    st.tries=st.guesses.length;
+    if(oc==='win'){
+      st.won=true;
+      const s=updateStreak(true);
+      addResult({date:todayKey(),city:TODAY_METRO.name,routeA:TODAY_A.n,routeB:TODAY_B.n,numGuesses:st.tries,outcome:'win',bestGuess:raw,pctErr:pct,streak:s.current});
+      burstConfetti();
+    }else if(st.tries>=CFG.MAX_TRIES){
+      st.lost=true;
+      updateStreak(false);
+      const best=[...st.guesses].sort((a,b)=>a.pctErr-b.pctErr)[0];
+      addResult({date:todayKey(),city:TODAY_METRO.name,routeA:TODAY_A.n,routeB:TODAY_B.n,numGuesses:st.tries,outcome:oc,bestGuess:best?.guess,pctErr:best?.pctErr});
+    }
+    savePlay(st);
+    $('#guessInput').value='';
+    renderDots();renderGuesses();renderHint();renderStats();renderHistory();renderStreakBadge();
+    if(st.won||st.lost){
+      renderResultReveal();
+      $('#submitBtn').disabled=true;
+      $('#guessInput').disabled=true;
+    }
+  }
+
+  function burstConfetti(){
+    const canvas=$('#confettiCanvas');
+    const ctx=canvas.getContext('2d');
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+    const colors=['#818cf8','#34d399','#fbbf24','#f87171','#60a5fa','#a78bfa','#fb923c','#4ade80'];
+    const ps=Array.from({length:90},()=>({
+      x:Math.random()*canvas.width,y:-20-Math.random()*80,
+      size:4+Math.random()*7,speed:1.8+Math.random()*3,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      tiltAngle:Math.random()*Math.PI*2,tiltSpeed:(Math.random()*.07)+.04,
+      swing:Math.random()*80,shape:Math.random()>.5?'rect':'circle',
+    }));
+    let frame,angle=0,count=0;
+    function draw(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      angle+=.012;count++;
+      ps.forEach(p=>{
+        p.tiltAngle+=p.tiltSpeed;p.y+=p.speed;p.x+=Math.sin(angle+p.swing)*.9;
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.tiltAngle);
+        ctx.fillStyle=p.color;
+        ctx.globalAlpha=Math.min(1,1-(p.y-canvas.height*.7)/(canvas.height*.3));
+        if(p.shape==='rect'){ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);}
+        else{ctx.beginPath();ctx.arc(0,0,p.size*.5,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+      });
+      if(count<160) frame=requestAnimationFrame(draw);
+      else ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+    cancelAnimationFrame(frame);draw();
+  }
+
+  function exportCSV(){
+    const arr=getResults();
+    const hdr='date,city,from,to,num_guesses,outcome,best_guess_min,pct_error\n';
+    const rows=arr.map(r=>`${r.date},"${r.city||''}","${r.routeA||''}","${r.routeB||''}",${r.numGuesses||''},${r.outcome},${r.bestGuess||''},${r.pctErr!=null?Math.round(r.pctErr*100)+'%':''}`).join('\n');
+    const blob=new Blob([hdr+rows],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`tripguessr_${todayKey()}.csv`;
+    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  }
+
+  function applyTheme(dark){
+    document.documentElement.classList.toggle('dark',dark);
+    localStorage.setItem(K.theme,dark?'dark':'light');
+    $('#themeBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+    if(mapObj) mapObj.setOptions({styles:dark?MAP_DARK:MAP_LIGHT});
+    if(dirRend) dirRend.setOptions({polylineOptions:{strokeColor:routeColor(),strokeWeight:5,strokeOpacity:.9}});
+  }
+
+  (function(){const pref=localStorage.getItem(K.theme);document.documentElement.classList.toggle('dark',pref!=='light');})();
+
+  function copyText(text,btn){
+    navigator.clipboard?.writeText(text).then(()=>{
+      const orig=btn.textContent;btn.textContent='✅ Copied!';
+      setTimeout(()=>{btn.textContent=orig},2000);
+    }).catch(()=>alert('Copy failed — please copy manually.'));
+  }
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    $('#themeBtn').textContent=isDark()?'☀️ Light':'🌙 Dark';
+    renderDots();renderGuesses();renderHint();renderStats();renderHistory();renderStreakBadge();
+    if(gameOver()){renderResultReveal();$('#submitBtn').disabled=true;$('#guessInput').disabled=true;}
+    $('#submitBtn').addEventListener('click',handleSubmit);
+    $('#guessInput').addEventListener('keydown',e=>{if(e.key==='Enter')handleSubmit()});
+    $('#themeBtn').addEventListener('click',()=>applyTheme(!isDark()));
+    const modal=$('#helpModal');
+    $('#helpBtn').addEventListener('click',()=>modal.classList.add('open'));
+    $('#closeHelp').addEventListener('click',()=>{
+      if($('#dontShow').checked) localStorage.setItem(K.seen,'1');
+      modal.classList.remove('open');
+    });
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+    if(!localStorage.getItem(K.seen)) modal.classList.add('open');
+    $('#csvBtn').addEventListener('click',exportCSV);
+    $('#csvBtn2').addEventListener('click',exportCSV);
+    $('#copyFullBtn').addEventListener('click',e=>copyText(buildShareText(),e.currentTarget));
+    $('#copyEmojiBtn').addEventListener('click',e=>{
+      const st=getPlay();
+      const em={win:'🟩',near:'🟨',lose:'🟥'};
+      copyText(st.guesses.map(g=>em[g.outcome]).join(' '),e.currentTarget);
+    });
+  });
   </script>
 
-  <!-- Replace YOUR_API_KEY_HERE with your Google Maps JavaScript API key -->
   <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDJhWz8jA_KfdQCZ1jE_z8RPGuvcQBVKFM&callback=initMap&loading=async"></script>
 </body>
 </html>
